@@ -484,6 +484,23 @@ export interface components {
                 /** Format: uri */
                 x?: string;
             };
+            /** @description Pohon menu header 2 level dari menu_items */
+            header_menus: components["schemas"]["MenuItemNode"][];
+            /** @description Pohon menu footer 2 level dari menu_items */
+            footer_menus: components["schemas"]["MenuItemNode"][];
+        };
+        MenuItemNode: {
+            /** @example 12 */
+            id: number;
+            /** @example Ekonomi */
+            label: string;
+            /** @example /category/ekonomi/ */
+            url: string;
+            /** @example false */
+            open_in_new_tab: boolean;
+            /** @example null */
+            icon: string | null;
+            children: components["schemas"]["MenuItemNode"][];
         };
         CommentCreateRequest: {
             /** @description ID komentar induk level 1 (opsional) */
@@ -525,7 +542,7 @@ export interface components {
         };
         RevalidateRequest: {
             /** @enum {string} */
-            event: "article.published" | "article.updated" | "article.archived" | "live_report.entry_added" | "comment.approved" | "page.updated";
+            event: "article.published" | "article.updated" | "article.archived" | "live_report.entry_added" | "comment.approved" | "page.updated" | "navigation.updated";
             /**
              * @description Daftar path Next.js yang di-revalidate via revalidatePath()
              * @example [
