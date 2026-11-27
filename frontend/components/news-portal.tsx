@@ -8,7 +8,12 @@ import {
   useSyncExternalStore,
   type FormEvent,
 } from "react";
-import { articles, categories, regions, type Article } from "@/lib/articles";
+import {
+  articles as fallbackArticles,
+  categories as fallbackCategories,
+  regions as fallbackRegions,
+  type Article,
+} from "@/lib/articles";
 
 const bookmarkListeners = new Set<() => void>();
 const defaultBookmarks = '["art-2"]';
@@ -285,7 +290,27 @@ function LatestPost({
   );
 }
 
-export function NewsPortal() {
+export function NewsPortal({
+  initialArticles,
+  initialCategories,
+  initialRegions,
+}: {
+  initialArticles?: Article[];
+  initialCategories?: { name: string; description: string }[];
+  initialRegions?: string[];
+} = {}) {
+  const articles =
+    initialArticles && initialArticles.length > 0
+      ? initialArticles
+      : fallbackArticles;
+  const categories =
+    initialCategories && initialCategories.length > 0
+      ? initialCategories
+      : fallbackCategories;
+  const regions =
+    initialRegions && initialRegions.length > 0
+      ? initialRegions
+      : fallbackRegions;
   const [heroIndex, setHeroIndex] = useState(0);
   const bookmarkSnapshot = useSyncExternalStore(
     subscribeToBookmarks,
@@ -311,7 +336,7 @@ export function NewsPortal() {
 
   const headlines = useMemo(
     () => articles.filter((article) => article.isHeadline),
-    [],
+    [articles],
   );
   const hero = headlines[heroIndex] ?? headlines[0];
   const savedArticles = articles.filter((article) =>
@@ -445,7 +470,11 @@ export function NewsPortal() {
               </span>
               <button
                 className="cursor-pointer truncate text-left font-medium text-white/95 hover:underline"
-                onClick={() => openArticle(articles.find((item) => item.isLive)!)}
+                onClick={() => {
+                  const target =
+                    articles.find((item) => item.isLive) ?? articles[0];
+                  if (target) openArticle(target);
+                }}
                 type="button"
               >
                 LIVE: Arus Balik Penyeberangan Pelabuhan Bakauheni Terpantau
