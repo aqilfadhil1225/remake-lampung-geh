@@ -71,7 +71,9 @@ function authorInitials(name: string): string {
     .toUpperCase();
 }
 
-function regionLabel(scope: ArticleCard["region_scope"]): string {
+export function regionLabel(
+  scope: ArticleCard["region_scope"],
+): string {
   switch (scope) {
     case "bandar_lampung":
       return "Bandar Lampung";
@@ -82,6 +84,13 @@ function regionLabel(scope: ArticleCard["region_scope"]): string {
     default:
       return "Lampung";
   }
+}
+
+export function toArticleHref(url: string | null | undefined): string | undefined {
+  const sanitized = sanitizeUrl(url, "");
+  if (!sanitized || sanitized.startsWith("//")) return undefined;
+  if (sanitized === "/") return sanitized;
+  return sanitized.endsWith("/") ? sanitized.slice(0, -1) : sanitized;
 }
 
 function toArticle(card: ArticleCard): Article {
@@ -111,6 +120,7 @@ function toArticle(card: ArticleCard): Article {
     caption: card.featured_image?.caption ?? "",
     credit: card.featured_image?.credit ?? "",
     body: [card.excerpt ?? card.title],
+    href: toArticleHref(card.url),
   };
 }
 

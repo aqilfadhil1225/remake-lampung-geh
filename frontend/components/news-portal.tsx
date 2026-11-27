@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   useEffect,
   useMemo,
@@ -299,6 +300,7 @@ export function NewsPortal({
   initialCategories?: { name: string; description: string }[];
   initialRegions?: string[];
 } = {}) {
+  const router = useRouter();
   const articles =
     initialArticles && initialArticles.length > 0
       ? initialArticles
@@ -424,6 +426,10 @@ export function NewsPortal({
   }
 
   function openArticle(article: Article) {
+    if (article.href) {
+      router.push(article.href);
+      return;
+    }
     setActiveArticle(article);
     setFilteredArticles(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
