@@ -4,12 +4,12 @@ namespace Tests\Feature\Api\V1;
 
 use App\Models\Article;
 use App\Models\Category;
-use App\Models\Comment;
 use App\Models\Page;
 use App\Models\Tag;
 use App\Models\User;
 use Database\Seeders\CategorySeeder;
 use Database\Seeders\DevSampleSeeder;
+use Database\Seeders\MenuItemSeeder;
 use Database\Seeders\PageSeeder;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\TagSeeder;
@@ -32,6 +32,7 @@ class TaxonomyLayoutSeoEndpointsTest extends TestCase
             CategorySeeder::class,
             TagSeeder::class,
             PageSeeder::class,
+            MenuItemSeeder::class,
         ]);
 
         $this->seed(DevSampleSeeder::class);

@@ -15,6 +15,7 @@ import {
   regions as fallbackRegions,
   type Article,
 } from "@/lib/articles";
+import type { AdaptedNavigation } from "@/lib/adapters/navigation";
 
 const bookmarkListeners = new Set<() => void>();
 const defaultBookmarks = '["art-2"]';
@@ -295,10 +296,12 @@ export function NewsPortal({
   initialArticles,
   initialCategories,
   initialRegions,
+  initialNavigation,
 }: {
   initialArticles?: Article[];
   initialCategories?: { name: string; description: string }[];
   initialRegions?: string[];
+  initialNavigation?: AdaptedNavigation;
 } = {}) {
   const router = useRouter();
   const articles =
@@ -313,6 +316,37 @@ export function NewsPortal({
     initialRegions && initialRegions.length > 0
       ? initialRegions
       : fallbackRegions;
+  const socialLinks: [string, string][] = [
+    [
+      "Instagram",
+      initialNavigation?.socialLinks.instagram ??
+        "https://instagram.com/lampunggehnews",
+    ],
+    [
+      "Facebook",
+      initialNavigation?.socialLinks.facebook ??
+        "https://facebook.com/lampunggeh",
+    ],
+    [
+      "X (@lampunggehh)",
+      initialNavigation?.socialLinks.x ?? "https://x.com/lampunggehh",
+    ],
+  ];
+  const ecosystemLinks: { label: string; url: string }[] =
+    initialNavigation && initialNavigation.ecosystemLinks.length > 0
+      ? initialNavigation.ecosystemLinks
+      : [
+          {
+            label: "Web Lampung Geh (lampuung.com)",
+            url: "https://lampuung.com",
+          },
+          { label: "Lowongan Lampung", url: "https://lowonganlampung.co.id" },
+          {
+            label: "Lampung Geh Store",
+            url: "https://shopee.co.id/lampunggehcatalog",
+          },
+          { label: "Join Kolaborasi", url: "https://lampuung.com/join" },
+        ];
   const [heroIndex, setHeroIndex] = useState(0);
   const bookmarkSnapshot = useSyncExternalStore(
     subscribeToBookmarks,
@@ -1108,11 +1142,7 @@ export function NewsPortal({
                 Kabupaten/Kota di Provinsi Lampung tanpa gangguan iklan.
               </p>
               <div className="flex items-center gap-2.5 pt-1">
-                {[
-                  ["Instagram", "https://instagram.com/lampunggehnews"],
-                  ["Facebook", "https://facebook.com/lampunggeh"],
-                  ["X (@lampunggehh)", "https://x.com/lampunggehh"],
-                ].map(([label, href]) => (
+                {socialLinks.map(([label, href]) => (
                   <a
                     className="rounded-lg border border-border-subtle bg-canvas px-3 py-2 text-xs font-bold text-heading transition hover:bg-brand hover:text-white"
                     href={href}
@@ -1173,34 +1203,13 @@ export function NewsPortal({
                   Ekosistem Lampung Geh
                 </h2>
                 <ul className="space-y-2 text-sm font-semibold text-body">
-                  <li>
-                    <a href="https://lampuung.com" rel="noreferrer" target="_blank">
-                      Web Lampung Geh (lampuung.com)
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="https://lowonganlampung.co.id"
-                      rel="noreferrer"
-                      target="_blank"
-                    >
-                      Lowongan Lampung
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="https://shopee.co.id/lampunggehcatalog"
-                      rel="noreferrer"
-                      target="_blank"
-                    >
-                      Lampung Geh Store
-                    </a>
-                  </li>
-                  <li>
-                    <a href="https://lampuung.com/join" rel="noreferrer" target="_blank">
-                      Join Kolaborasi
-                    </a>
-                  </li>
+                  {ecosystemLinks.map((link) => (
+                    <li key={link.label}>
+                      <a href={link.url} rel="noreferrer" target="_blank">
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </div>

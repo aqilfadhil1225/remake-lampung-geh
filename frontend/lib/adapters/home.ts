@@ -1,6 +1,10 @@
 import type { components } from "@/lib/api/schema";
 import type { HomePayload, NavigationPayload } from "@/lib/api/endpoints";
 import type { Article } from "@/lib/articles";
+import {
+  adaptNavigation,
+  type AdaptedNavigation,
+} from "@/lib/adapters/navigation";
 
 type ArticleCard = components["schemas"]["ArticleCard"];
 type CategoryNode = components["schemas"]["CategoryNode"];
@@ -10,6 +14,7 @@ export type AdaptedHomeData = {
   articles: Article[];
   categories: { name: string; description: string }[];
   regions: string[];
+  navigation: AdaptedNavigation;
 };
 
 export function sanitizeUrl(
@@ -201,5 +206,6 @@ export function adaptHomeAndNavigation(
     articles: [...byId.values()],
     categories: adaptCategories(home, navigation),
     regions: adaptRegions(navigation),
+    navigation: adaptNavigation(navigation),
   };
 }

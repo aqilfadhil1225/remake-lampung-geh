@@ -34,6 +34,7 @@ async function LiveHomePortal() {
       initialArticles={data.articles}
       initialCategories={data.categories}
       initialRegions={data.regions}
+      initialNavigation={data.navigation}
     />
   );
 }

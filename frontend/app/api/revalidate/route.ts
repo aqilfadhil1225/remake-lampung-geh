@@ -9,6 +9,7 @@ const ALLOWED_EVENTS = new Set([
   "live_report.entry_added",
   "comment.approved",
   "page.updated",
+  "navigation.updated",
 ]);
 
 function normalizePath(path: string): string | null {

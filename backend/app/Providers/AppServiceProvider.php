@@ -6,16 +6,18 @@ use App\Models\Article;
 use App\Models\Category;
 use App\Models\Comment;
 use App\Models\LiveReportEntry;
+use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Tag;
 use App\Observers\ArticleObserver;
 use App\Observers\CategoryObserver;
 use App\Observers\CommentObserver;
 use App\Observers\LiveReportEntryObserver;
+use App\Observers\MenuItemObserver;
 use App\Observers\PageObserver;
 use App\Observers\TagObserver;
-use Illuminate\Http\Request;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -40,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
         Category::observe(CategoryObserver::class);
         Tag::observe(TagObserver::class);
         Page::observe(PageObserver::class);
+        MenuItem::observe(MenuItemObserver::class);
 
         RateLimiter::for('public-api', function (Request $request) {
             $expected = (string) config('services.internal_api.key');
