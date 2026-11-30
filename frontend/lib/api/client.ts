@@ -3,12 +3,14 @@ const DEFAULT_API_BASE_URL = "http://127.0.0.1:8000/api/v1";
 export class ApiClientError extends Error {
   readonly status: number;
   readonly path: string;
+  readonly data?: unknown;
 
-  constructor(status: number, path: string, message: string) {
+  constructor(status: number, path: string, message: string, data?: unknown) {
     super(message);
     this.name = "ApiClientError";
     this.status = status;
     this.path = path;
+    this.data = data;
   }
 }
 
@@ -38,10 +40,17 @@ export async function apiFetch<T>(
   });
 
   if (!response.ok) {
+    let data: unknown;
+    try {
+      data = await response.json();
+    } catch {
+      data = undefined;
+    }
     throw new ApiClientError(
       response.status,
       path,
       `API request failed with status ${response.status} for ${path}`,
+      data,
     );
   }
 
