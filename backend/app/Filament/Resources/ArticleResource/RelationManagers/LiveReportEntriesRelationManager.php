@@ -33,6 +33,9 @@ class LiveReportEntriesRelationManager extends RelationManager
                     ->columnSpanFull(),
                 Forms\Components\FileUpload::make('image_path')
                     ->image()
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                    ->rules(['mimetypes:image/jpeg,image/png,image/webp'])
+                    ->maxSize(5120)
                     ->nullable(),
                 Forms\Components\DateTimePicker::make('published_at')
                     ->default(now('Asia/Jakarta'))

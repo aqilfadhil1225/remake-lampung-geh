@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Article;
+use App\Models\Category;
 use App\Models\Comment;
 use App\Models\LiveReportEntry;
 use App\Models\Tag;
@@ -360,7 +361,7 @@ class DevSampleSeeder extends Seeder
                 'featured_image_path' => null,
                 'image_caption' => null,
                 'image_credit' => null,
-                'video_url' => 'https://cdn.lampunggehnews.com/videos/bongkar-narkoba.mp4',
+                'video_url' => 'https://www.youtube.com/watch?v=bongkar-narkoba',
                 'reading_time_minutes' => 4,
                 'views_count' => 670,
                 'published_at' => now()->subHours(40),
@@ -447,7 +448,7 @@ class DevSampleSeeder extends Seeder
                 'featured_image_path' => null,
                 'image_caption' => null,
                 'image_credit' => null,
-                'video_url' => 'https://cdn.lampunggehnews.com/videos/psil-juara.mp4',
+                'video_url' => 'https://player.vimeo.com/video/psil-juara',
                 'reading_time_minutes' => 3,
                 'views_count' => 1500,
                 'published_at' => now()->subMonths(1)->subDays(5),
@@ -672,9 +673,9 @@ class DevSampleSeeder extends Seeder
      */
     private function categoryId(string $slug): int
     {
-        /** @var \App\Models\Category|null $category */
-        $category = \App\Models\Category::where('slug', $slug)->first();
+        /** @var Category|null $category */
+        $category = Category::where('slug', $slug)->first();
 
-        return $category?->id ?? \App\Models\Category::query()->value('id') ?? 1;
+        return $category?->id ?? Category::query()->value('id') ?? 1;
     }
 }

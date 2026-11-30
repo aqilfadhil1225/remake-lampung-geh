@@ -128,7 +128,7 @@ class HomeEndpointTest extends TestCase
             'is_featured' => true,
             'is_sponsored' => true,
             'sponsor_name' => 'PT Berita Nusantara',
-            'video_url' => 'https://cdn.lampunggehnews.com/videos/kebijakan-pemerintah.mp4',
+            'video_url' => 'https://www.youtube.com/watch?v=kebijakan-pemerintah',
             'reading_time_minutes' => 8,
             'views_count' => 40,
             'published_at' => now()->subDay(),
@@ -211,7 +211,7 @@ class HomeEndpointTest extends TestCase
         $featuredVideoCard = $featuredVideoCards->first();
 
         $this->assertSame($featuredVideoArticle->id, $featuredVideoCard['id']);
-        $this->assertSame('https://cdn.lampunggehnews.com/videos/kebijakan-pemerintah.mp4', $featuredVideoCard['video_url']);
+        $this->assertSame('https://www.youtube.com/watch?v=kebijakan-pemerintah', $featuredVideoCard['video_url']);
         $this->assertTrue($featuredVideoCard['is_sponsored']);
         $this->assertSame('PT Berita Nusantara', $featuredVideoCard['sponsor_name']);
         $this->assertArrayHasKey('featured_image', $featuredVideoCard);

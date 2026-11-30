@@ -134,7 +134,7 @@ class DynamicMenuTest extends TestCase
             $this->fail('Self-parent was not rejected.');
         } catch (ValidationException) {
         }
-        $parent->refresh();
+        $this->assertNull($parent->refresh()->parent_id);
 
         // Cross-location parent
         try {
@@ -143,6 +143,7 @@ class DynamicMenuTest extends TestCase
             $this->fail('Cross-location parent was not rejected.');
         } catch (ValidationException) {
         }
+        $this->assertEquals($parent->id, $child->refresh()->parent_id);
 
         // Depth-3: child of a child
         $grandchild = new MenuItem([
@@ -158,6 +159,7 @@ class DynamicMenuTest extends TestCase
             $this->fail('Depth-3 nesting was not rejected.');
         } catch (ValidationException) {
         }
+        $this->assertFalse($grandchild->exists);
 
         // Reparenting an item that already has children
         $newParent = MenuItem::where('location', 'header')->whereNull('parent_id')
@@ -169,6 +171,7 @@ class DynamicMenuTest extends TestCase
             $this->fail('Reparenting item with children was not rejected.');
         } catch (ValidationException) {
         }
+        $this->assertNull($parent->refresh()->parent_id);
     }
 
     public function test_menu_item_seeder_is_idempotent(): void
