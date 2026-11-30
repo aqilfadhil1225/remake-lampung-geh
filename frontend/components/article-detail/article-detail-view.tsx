@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ArticleDetailView as ArticleDetailViewModel } from "@/lib/adapters/article-detail";
 import { LiveReportTimeline } from "@/components/article-detail/live-report-timeline";
 import { ArticleCommentsList } from "@/components/article-detail/article-comments-list";
+import { ArticleBookmarkButton } from "@/components/article-detail/article-bookmark-button";
 import { ArticleViewBeacon } from "@/components/article-detail/article-view-beacon";
 
 export function ArticleDetailView({
@@ -79,6 +80,7 @@ export function ArticleDetailView({
           <time>{article.publishedAt}</time>
           <span>{article.readTimeMinutes} menit baca</span>
           <span>{article.viewsCount.toLocaleString("id-ID")} tayangan</span>
+          <ArticleBookmarkButton articleId={article.id} />
         </div>
       </header>
 
@@ -156,7 +158,10 @@ export function ArticleDetailView({
         </div>
       )}
 
-      <ArticleCommentsList comments={article.comments} />
+      <ArticleCommentsList
+        articleId={article.id}
+        comments={article.comments}
+      />
 
       {article.relatedArticles.length > 0 && (
         <section className="mt-12 border-t border-border-subtle pt-8">

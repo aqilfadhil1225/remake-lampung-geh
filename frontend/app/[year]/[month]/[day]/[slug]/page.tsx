@@ -1,9 +1,14 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getArticleDetail } from "@/lib/api/endpoints";
+import {
+  getArticleDetail,
+  type ArticleDetail,
+} from "@/lib/api/endpoints";
 import { adaptArticleDetail } from "@/lib/adapters/article-detail";
+import type { ArticleDetailView as ArticleDetailViewModel } from "@/lib/adapters/article-detail";
 import { ArticleDetailView } from "@/components/article-detail/article-detail-view";
+import { SiteShell } from "@/components/site-shell/site-shell";
 
 type RouteParams = {
   year: string;
@@ -62,6 +67,55 @@ export async function generateMetadata({
   };
 }
 
+const DEFAULT_SITE_URL = "http://127.0.0.1:3000";
+
+function siteUrl(): string {
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL).replace(
+    /\/+$/,
+    "",
+  );
+}
+
+function absoluteUrl(url: string): string {
+  if (/^https?:\/\//i.test(url)) return url;
+  const base = siteUrl();
+  return `${base}${url.startsWith("/") ? url : `/${url}`}`;
+}
+
+function buildNewsArticleJsonLd(
+  detail: ArticleDetail,
+  adapted: ArticleDetailViewModel,
+): string {
+  const pageUrl =
+    adapted.seo.canonicalUrl ?? absoluteUrl(detail.url || adapted.href);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: detail.title,
+    description:
+      detail.seo.meta_description || detail.excerpt || adapted.excerpt,
+    image: [absoluteUrl(adapted.seo.ogImage)],
+    datePublished: detail.published_at,
+    dateModified: detail.updated_at,
+    author: {
+      "@type": "Person",
+      name: detail.author.name,
+      ...(detail.author.username
+        ? { url: `${siteUrl()}/author/${detail.author.username}` }
+        : {}),
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Lampung Geh",
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": pageUrl,
+    },
+  };
+  return JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+}
+
 export default function ArticlePage({
   params,
 }: {
@@ -96,5 +150,15 @@ async function ArticleContent({ params }: { params: Promise<RouteParams> }) {
     notFound();
   }
 
-  return <ArticleDetailView article={adaptArticleDetail(detail)} />;
+  const adapted = adaptArticleDetail(detail);
+
+  return (
+    <SiteShell>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: buildNewsArticleJsonLd(detail, adapted) }}
+      />
+      <ArticleDetailView article={adapted} />
+    </SiteShell>
+  );
 }
