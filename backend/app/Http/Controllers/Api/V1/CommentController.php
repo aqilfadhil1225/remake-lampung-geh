@@ -6,14 +6,13 @@ use App\Http\Requests\Api\V1\StoreCommentRequest;
 use App\Models\Article;
 use App\Models\Comment;
 use App\Services\TurnstileVerifier;
+use App\Support\SecurityAuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
 
 class CommentController
 {
-    public function __construct(private readonly TurnstileVerifier $turnstileVerifier)
-    {
-    }
+    public function __construct(private readonly TurnstileVerifier $turnstileVerifier) {}
 
     public function store(StoreCommentRequest $request, string $id): JsonResponse
     {
@@ -32,6 +31,10 @@ class CommentController
         $validated = $request->validated();
 
         if (! $this->turnstileVerifier->verify($validated['turnstile_token'], $request->ip())) {
+            SecurityAuditLogger::record('comment.turnstile_rejected', [
+                'article_id' => $article->id,
+            ]);
+
             return response()->json([
                 'message' => 'Verifikasi keamanan gagal.',
                 'errors' => [

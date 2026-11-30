@@ -33,5 +33,5 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::post('/articles/{id}/comments', [CommentController::class, 'store'])->middleware('throttle:comment-submit');
-    Route::post('/articles/{id}/view', [ArticleViewController::class, 'store']);
+    Route::post('/articles/{id}/view', [ArticleViewController::class, 'store'])->middleware('throttle:article-view');
 });

@@ -1,6 +1,8 @@
 import { apiFetch, ApiClientError } from "@/lib/api/client";
 import { NextResponse } from "next/server";
 
+const NO_STORE = { "Cache-Control": "no-store" } as const;
+
 export async function POST(
   _request: Request,
   context: { params: Promise<{ id: string }> },
@@ -10,7 +12,7 @@ export async function POST(
   if (!/^[1-9]\d*$/.test(id)) {
     return NextResponse.json(
       { message: "Invalid article ID." },
-      { status: 400 },
+      { status: 400, headers: NO_STORE },
     );
   }
 
@@ -22,14 +24,23 @@ export async function POST(
     if (error instanceof ApiClientError && error.status === 404) {
       return NextResponse.json(
         { message: "Article not found." },
-        { status: 404 },
+        { status: 404, headers: NO_STORE },
+      );
+    }
+    if (error instanceof ApiClientError && error.status === 429) {
+      return NextResponse.json(
+        { message: "Too many requests." },
+        { status: 429, headers: NO_STORE },
       );
     }
     return NextResponse.json(
       { message: "Failed to record article view." },
-      { status: 502 },
+      { status: 502, headers: NO_STORE },
     );
   }
 
-  return NextResponse.json({ queued: true }, { status: 202 });
+  return NextResponse.json(
+    { queued: true },
+    { status: 202, headers: NO_STORE },
+  );
 }

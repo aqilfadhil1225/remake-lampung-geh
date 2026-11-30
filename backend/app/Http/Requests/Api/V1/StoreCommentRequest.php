@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Support\SecurityAuditLogger;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreCommentRequest extends FormRequest
@@ -27,5 +29,19 @@ class StoreCommentRequest extends FormRequest
             'turnstile_token' => ['required', 'string', 'min:1'],
             'hp_field' => ['nullable', 'string', 'max:0'],
         ];
+    }
+
+    /**
+     * Catat penolakan honeypot ke security audit log.
+     */
+    protected function failedValidation(Validator $validator): void
+    {
+        if ($validator->errors()->has('hp_field')) {
+            SecurityAuditLogger::record('comment.honeypot_rejected', [
+                'article_id' => $this->route('id'),
+            ]);
+        }
+
+        parent::failedValidation($validator);
     }
 }
