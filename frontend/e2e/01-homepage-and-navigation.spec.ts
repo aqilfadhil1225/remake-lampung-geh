@@ -29,3 +29,40 @@ test('homepage, article navigation, categories, search, and static pages', async
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);
 });
+
+test('unified search from homepage navigates to /search and shows DB results', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pencarian' }).click();
+  await page.getByPlaceholder(/Cari berita Lampung/i).fill('Wisata Budaya');
+  await page.getByRole('button', { name: 'Cari Berita' }).click();
+  await expect(page).toHaveURL(/\/search\?q=Wisata(%20|\+)Budaya/i);
+  await expect(page.locator('main:visible')).toContainText(/Wisata|Budaya|Lampung/i);
+});
+
+test('homepage images load cleanly without leaking backend storage URLs', async ({ page }) => {
+  await page.goto('/');
+  const html = await page.content();
+  expect(html).not.toContain('http://127.0.0.1:8000/storage/');
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.evaluate(() => window.scrollTo(0, 0));
+
+  await expect
+    .poll(async () => {
+      return page.evaluate(() => {
+        const imgs = Array.from(document.querySelectorAll('img'));
+        return imgs
+          .filter((img) => {
+            const style = window.getComputedStyle(img);
+            return (
+              style.display !== 'none' &&
+              style.visibility !== 'hidden' &&
+              img.offsetParent !== null
+            );
+          })
+          .filter((img) => !img.complete || img.naturalWidth <= 0)
+          .map((img) => img.getAttribute('src') || img.alt);
+      });
+    })
+    .toEqual([]);
+});

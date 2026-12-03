@@ -73,3 +73,60 @@ test('comment submission is acknowledged for moderation and missing article is h
   await page.goto('/2026/11/27/artikel-tidak-ada-e2e');
   await expect(page.getByText('Artikel Tidak Ditemukan')).toBeVisible();
 });
+
+test('detail images, /api/media proxy, and views_count increment work end-to-end', async ({ page, request }) => {
+  const { standardPath } = await resolveArticlePaths(request);
+
+  const beforeRes = await request.get(`${adminBaseUrl}/api/v1/articles${standardPath}`);
+  expect(beforeRes.ok()).toBeTruthy();
+  const beforeBody = (await beforeRes.json()) as { data: { views_count: number } };
+  const initialViews = beforeBody.data.views_count;
+
+  const viewPromise = page.waitForResponse(
+    (r) => /\/api\/articles\/[^/]+\/view$/.test(new URL(r.url()).pathname) && r.request().method() === 'POST',
+  );
+  await page.goto(standardPath);
+  expect((await viewPromise).status()).toBe(202);
+
+  const detailHtml = await page.content();
+  expect(detailHtml).not.toContain('http://127.0.0.1:8000/storage/');
+
+  const brokenDetailImages = await page.evaluate(() => {
+    const imgs = Array.from(document.querySelectorAll('img'));
+    return imgs
+      .filter((img) => {
+        const style = window.getComputedStyle(img);
+        return style.display !== 'none' && style.visibility !== 'hidden' && img.offsetParent !== null;
+      })
+      .filter((img) => !img.complete || img.naturalWidth <= 0)
+      .map((img) => img.getAttribute('src') || img.alt);
+  });
+  expect(brokenDetailImages).toEqual([]);
+
+  const mediaSrc = await page.evaluate(() => {
+    const img = document.querySelector('img[src^="/api/media/"]');
+    return img?.getAttribute('src') ?? null;
+  });
+
+  if (mediaSrc) {
+    const mediaRes = await request.get(mediaSrc);
+    expect(mediaRes.status()).toBe(200);
+    expect(mediaRes.headers()['content-type']).toMatch(/^image\//);
+    expect(mediaRes.headers()['x-content-type-options']).toBe('nosniff');
+  }
+
+  const traversalRes = await request.get('/api/media/..%2F..%2F.env');
+  expect([400, 404]).toContain(traversalRes.status());
+
+  await expect
+    .poll(
+      async () => {
+        const afterRes = await request.get(`${adminBaseUrl}/api/v1/articles${standardPath}`);
+        if (!afterRes.ok()) return -1;
+        const afterBody = (await afterRes.json()) as { data: { views_count: number } };
+        return afterBody.data.views_count;
+      },
+      { timeout: 15000, intervals: [500, 1000, 1500] },
+    )
+    .toBeGreaterThanOrEqual(initialViews + 1);
+});
