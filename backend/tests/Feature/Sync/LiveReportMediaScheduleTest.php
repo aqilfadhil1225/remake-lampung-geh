@@ -10,7 +10,9 @@ use App\Policies\LiveReportEntryPolicy;
 use Database\Seeders\CategorySeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Tests\TestCase;
 
 class LiveReportMediaScheduleTest extends TestCase
@@ -153,6 +155,76 @@ class LiveReportMediaScheduleTest extends TestCase
         }
 
         $media->delete();
+    }
+
+    public function test_article_and_home_media_urls_fall_back_when_conversions_are_missing(): void
+    {
+        $article = Article::factory()->create([
+            'category_id' => $this->category()->id,
+            'author_id' => User::factory()->create()->id,
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+        $media = $this->attachFeaturedImage($article);
+        $media->forceFill(['generated_conversions' => []])->save();
+        $originalUrl = $media->fresh()->getFullUrl();
+
+        $detail = $this->getJson('/api/v1/articles/'.$article->published_at->format('Y/m/d').'/'.$article->slug)
+            ->assertOk();
+
+        foreach (['thumbnail', 'card', 'detail', 'og_image'] as $conversion) {
+            $this->assertSame($originalUrl, $detail->json('data.featured_image.variants.'.$conversion));
+        }
+        $this->assertSame($originalUrl, $detail->json('data.seo.og_image'));
+
+        Cache::flush();
+        $home = $this->getJson('/api/v1/home')->assertOk();
+        $homeArticle = collect($home->json('data.latest_posts.items'))->firstWhere('id', $article->id);
+        $this->assertNotNull($homeArticle);
+        foreach (['thumbnail', 'card', 'detail', 'og_image'] as $conversion) {
+            $this->assertSame($originalUrl, $homeArticle['featured_image']['variants'][$conversion]);
+        }
+    }
+
+    public function test_article_media_urls_use_generated_conversion_when_available(): void
+    {
+        $article = Article::factory()->create([
+            'category_id' => $this->category()->id,
+            'author_id' => User::factory()->create()->id,
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+        $media = $this->attachFeaturedImage($article);
+        $media->forceFill(['generated_conversions' => ['card' => true]])->save();
+
+        $response = $this->getJson('/api/v1/articles/'.$article->published_at->format('Y/m/d').'/'.$article->slug)
+            ->assertOk();
+
+        $this->assertSame($media->fresh()->getFullUrl('card'), $response->json('data.featured_image.variants.card'));
+        $this->assertSame($media->fresh()->getFullUrl(), $response->json('data.featured_image.variants.thumbnail'));
+    }
+
+    private function attachFeaturedImage(Article $article): Media
+    {
+        $imagePath = storage_path('framework/testing/featured-'.Str::lower(Str::random(10)).'.png');
+        if (! is_dir(dirname($imagePath))) {
+            mkdir(dirname($imagePath), 0755, true);
+        }
+
+        $image = imagecreatetruecolor(1600, 900);
+        imagefill($image, 0, 0, imagecolorallocate($image, 30, 90, 160));
+        imagepng($image, $imagePath);
+        imagedestroy($image);
+
+        try {
+            $article->addMedia($imagePath)->toMediaCollection('featured_image');
+        } finally {
+            if (is_file($imagePath)) {
+                unlink($imagePath);
+            }
+        }
+
+        return $article->fresh()->getMedia('featured_image')->firstOrFail();
     }
 
     private function category(): Category

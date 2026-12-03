@@ -11,7 +11,9 @@ use Database\Seeders\CategorySeeder;
 use Database\Seeders\PageSeeder;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\TagSeeder;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -251,10 +253,34 @@ class InteractionEndpointsTest extends TestCase
         $this->postJson("/api/v1/articles/{$draft->id}/view")->assertStatus(404);
     }
 
+    public function test_article_view_sync_queue_increments_views_count(): void
+    {
+        config(['queue.default' => 'sync']);
+
+        $author = User::factory()->create();
+        $category = Category::where('slug', 'ekonomi')->firstOrFail();
+        $article = Article::factory()->create([
+            'category_id' => $category->id,
+            'author_id' => $author->id,
+            'status' => 'published',
+            'published_at' => now(),
+            'views_count' => 12,
+        ]);
+
+        $this->postJson("/api/v1/articles/{$article->id}/view")
+            ->assertStatus(202)
+            ->assertExactJson(['queued' => true]);
+
+        $this->assertDatabaseHas('articles', [
+            'id' => $article->id,
+            'views_count' => 13,
+        ]);
+    }
+
     public function test_public_get_endpoints_use_api_public_read_rate_limit(): void
     {
         // Perketat limiter untuk keperluan test (default produksi: 180/menit per IP).
-        RateLimiter::for('api-public-read', fn (\Illuminate\Http\Request $request) => \Illuminate\Cache\RateLimiting\Limit::perMinute(3)->by($request->ip()));
+        RateLimiter::for('api-public-read', fn (Request $request) => Limit::perMinute(3)->by($request->ip()));
 
         for ($i = 0; $i < 3; $i++) {
             $this->getJson('/api/v1/tags')->assertOk();

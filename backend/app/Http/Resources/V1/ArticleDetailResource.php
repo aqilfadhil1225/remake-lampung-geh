@@ -114,6 +114,6 @@ class ArticleDetailResource extends JsonResource
             return null;
         }
 
-        return $media->getFullUrl('og_image');
+        return $media->getFullUrl($media->hasGeneratedConversion('og_image') ? 'og_image' : '');
     }
 }
