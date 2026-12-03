@@ -123,4 +123,17 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Demo Quick Login
+    |--------------------------------------------------------------------------
+    |
+    | Enables one-click demo login buttons on the admin panel login page.
+    | Fail-closed: App\Support\DemoAuth also refuses to run when the
+    | application environment is "production", regardless of this flag.
+    |
+    */
+
+    'demo_quick_login' => (bool) env('DEMO_QUICK_LOGIN', false),
+
 ];

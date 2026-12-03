@@ -125,14 +125,16 @@ class ArticleResource extends Resource
                                     ])
                                     ->required()
                                     ->default('standard')
-                                    ->live(),
+                                    ->live()
+                                    ->afterStateUpdated(fn ($state, Set $set) => $state !== 'live_report' ? $set('live_status', null) : null),
                                 Forms\Components\Select::make('live_status')
                                     ->options([
                                         'live' => 'Live',
                                         'ended' => 'Ended',
                                     ])
                                     ->visible(fn (Get $get): bool => $get('type') === 'live_report')
-                                    ->required(fn (Get $get): bool => $get('type') === 'live_report'),
+                                    ->required(fn (Get $get): bool => $get('type') === 'live_report')
+                                    ->dehydrated(true),
                                 Forms\Components\Select::make('liveReportAssignees')
                                     ->relationship(
                                         'liveReportAssignees',

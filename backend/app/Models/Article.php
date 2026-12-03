@@ -69,6 +69,10 @@ class Article extends Model implements HasMedia
     protected static function booted(): void
     {
         static::saving(function (Article $article): void {
+            if ($article->type !== 'live_report') {
+                $article->live_status = null;
+            }
+
             if ($article->isDirty('reading_time_minutes')) {
                 return;
             }

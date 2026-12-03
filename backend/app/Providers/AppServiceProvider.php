@@ -51,6 +51,20 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->ip());
         });
 
+        // Public read-only GET endpoints under /api/v1. Separate bucket from
+        // write endpoints (comment-submit, article-view) so heavy listing
+        // traffic never consumes mutation limits.
+        RateLimiter::for('api-public-read', function (Request $request) {
+            return Limit::perMinute(180)->by($request->ip());
+        });
+
+        // Article view ping — write endpoint, keyed per IP + article.
+        RateLimiter::for('article-view', function (Request $request) {
+            $articleId = $request->route('id') ?? $request->input('article_id', 'unknown');
+
+            return Limit::perMinute(20)->by($request->ip().'|'.$articleId);
+        });
+
         RateLimiter::for('comment-submit', function (Request $request) {
             return Limit::perMinutes(10, 3)->by($request->ip())->response(function (Request $request, array $headers) {
                 return response()->json([
