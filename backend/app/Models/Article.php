@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Rules\AllowedVideoUrl;
 use Database\Factories\ArticleFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Validator;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -71,6 +73,15 @@ class Article extends Model implements HasMedia
         static::saving(function (Article $article): void {
             if ($article->type !== 'live_report') {
                 $article->live_status = null;
+            }
+
+            $videoUrl = $article->video_url;
+
+            if (is_string($videoUrl) && trim($videoUrl) !== '') {
+                Validator::make(
+                    ['video_url' => $videoUrl],
+                    ['video_url' => [new AllowedVideoUrl]],
+                )->validate();
             }
 
             if ($article->isDirty('reading_time_minutes')) {

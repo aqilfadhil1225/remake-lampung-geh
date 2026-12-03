@@ -27,6 +27,7 @@ export type Article = {
   credit: string;
   body: string[];
   liveEntries?: LiveEntry[];
+  href?: string;
 };
 
 const image = (id: string) =>

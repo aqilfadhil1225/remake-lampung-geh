@@ -12,6 +12,13 @@ class Comment extends Model
 {
     /** @use HasFactory<CommentFactory> */
     use HasFactory;
+
+    protected $hidden = [
+        'guest_email',
+        'ip_address',
+        'user_agent',
+    ];
+
     protected $fillable = [
         'article_id',
         'parent_id',
