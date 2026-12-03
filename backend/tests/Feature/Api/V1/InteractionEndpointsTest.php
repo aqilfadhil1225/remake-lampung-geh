@@ -251,20 +251,16 @@ class InteractionEndpointsTest extends TestCase
         $this->postJson("/api/v1/articles/{$draft->id}/view")->assertStatus(404);
     }
 
-    public function test_public_get_rate_limit_can_be_bypassed_with_valid_internal_api_key(): void
+    public function test_public_get_endpoints_use_api_public_read_rate_limit(): void
     {
-        config(['services.internal_api.key' => 'test-internal-api-key']);
+        // Perketat limiter untuk keperluan test (default produksi: 180/menit per IP).
+        RateLimiter::for('api-public-read', fn (\Illuminate\Http\Request $request) => \Illuminate\Cache\RateLimiting\Limit::perMinute(3)->by($request->ip()));
 
-        for ($i = 0; $i < 60; $i++) {
+        for ($i = 0; $i < 3; $i++) {
             $this->getJson('/api/v1/tags')->assertOk();
         }
 
-        // Request #61 without X-API-Key hits 429.
+        // Request #4 melebihi limit 3/menit -> 429.
         $this->getJson('/api/v1/tags')->assertStatus(429);
-
-        // Request with valid X-API-Key bypasses the 60/min rate limit.
-        $this->withHeader('X-API-Key', 'test-internal-api-key')
-            ->getJson('/api/v1/tags')
-            ->assertOk();
     }
 }

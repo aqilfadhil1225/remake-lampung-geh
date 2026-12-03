@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\ArticleResource\Pages;
 use App\Filament\Resources\ArticleResource\RelationManagers;
 use App\Models\Article;
+use App\Rules\AllowedVideoUrl;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
@@ -59,6 +60,9 @@ class ArticleResource extends Resource
                                 Forms\Components\SpatieMediaLibraryFileUpload::make('featured_image')
                                     ->collection('featured_image')
                                     ->image()
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                    ->rules(['mimetypes:image/jpeg,image/png,image/webp'])
+                                    ->maxSize(5120)
                                     ->nullable()
                                     ->columnSpanFull(),
                                 Forms\Components\TextInput::make('image_caption')
@@ -69,6 +73,7 @@ class ArticleResource extends Resource
                                     ->nullable(),
                                 Forms\Components\TextInput::make('video_url')
                                     ->url()
+                                    ->rules([new AllowedVideoUrl])
                                     ->maxLength(255)
                                     ->nullable()
                                     ->columnSpanFull(),
@@ -125,14 +130,16 @@ class ArticleResource extends Resource
                                     ])
                                     ->required()
                                     ->default('standard')
-                                    ->live(),
+                                    ->live()
+                                    ->afterStateUpdated(fn ($state, Set $set) => $state !== 'live_report' ? $set('live_status', null) : null),
                                 Forms\Components\Select::make('live_status')
                                     ->options([
                                         'live' => 'Live',
                                         'ended' => 'Ended',
                                     ])
                                     ->visible(fn (Get $get): bool => $get('type') === 'live_report')
-                                    ->required(fn (Get $get): bool => $get('type') === 'live_report'),
+                                    ->required(fn (Get $get): bool => $get('type') === 'live_report')
+                                    ->dehydrated(true),
                                 Forms\Components\Select::make('liveReportAssignees')
                                     ->relationship(
                                         'liveReportAssignees',

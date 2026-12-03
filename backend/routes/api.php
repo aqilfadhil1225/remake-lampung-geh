@@ -19,7 +19,7 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::prefix('v1')->group(function () {
-    Route::middleware('throttle:public-api')->group(function () {
+    Route::middleware('throttle:api-public-read')->group(function () {
         Route::get('/home', HomeController::class);
         Route::get('/sidebar', SidebarController::class);
         Route::get('/navigation', NavigationController::class);
@@ -33,5 +33,5 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::post('/articles/{id}/comments', [CommentController::class, 'store'])->middleware('throttle:comment-submit');
-    Route::post('/articles/{id}/view', [ArticleViewController::class, 'store']);
+    Route::post('/articles/{id}/view', [ArticleViewController::class, 'store'])->middleware('throttle:article-view');
 });

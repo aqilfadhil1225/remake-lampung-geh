@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Models\Article;
 use App\Observers\Concerns\HandlesPublicRevalidation;
+use App\Support\SecurityAuditLogger;
 
 class ArticleObserver
 {
@@ -11,6 +12,8 @@ class ArticleObserver
 
     public function saved(Article $article): void
     {
+        $this->logStatusTransition($article);
+
         $isPublished = $article->status === 'published';
         $wasPublished = $article->getOriginal('status') === 'published';
         $becamePublished = $isPublished
@@ -49,6 +52,11 @@ class ArticleObserver
 
     public function deleted(Article $article): void
     {
+        SecurityAuditLogger::record('article.deleted', [
+            'article_id' => $article->id,
+            'status' => $article->status,
+        ]);
+
         if ($article->status !== 'published') {
             return;
         }
@@ -59,5 +67,28 @@ class ArticleObserver
             $this->articleRevalidationPaths($article),
             $this->articleRevalidationTags($article),
         );
+    }
+
+    /**
+     * Catat transisi status artikel yang berdampak keamanan/publikasi.
+     */
+    private function logStatusTransition(Article $article): void
+    {
+        if (! $article->wasChanged('status') || $article->getOriginal('status') === null) {
+            return;
+        }
+
+        $from = $article->getOriginal('status');
+        $to = $article->status;
+
+        if (! in_array($to, ['published', 'archived'], true)) {
+            return;
+        }
+
+        SecurityAuditLogger::record('article.status_changed', [
+            'article_id' => $article->id,
+            'from' => $from,
+            'to' => $to,
+        ]);
     }
 }

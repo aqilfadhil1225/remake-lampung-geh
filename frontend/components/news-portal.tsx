@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   useEffect,
   useMemo,
@@ -8,10 +9,16 @@ import {
   useSyncExternalStore,
   type FormEvent,
 } from "react";
-import { articles, categories, regions, type Article } from "@/lib/articles";
+import {
+  articles as fallbackArticles,
+  categories as fallbackCategories,
+  regions as fallbackRegions,
+  type Article,
+} from "@/lib/articles";
+import type { AdaptedNavigation } from "@/lib/adapters/navigation";
 
 const bookmarkListeners = new Set<() => void>();
-const defaultBookmarks = '["art-2"]';
+const defaultBookmarks = "[]";
 
 function subscribeToBookmarks(listener: () => void) {
   bookmarkListeners.add(listener);
@@ -285,7 +292,63 @@ function LatestPost({
   );
 }
 
-export function NewsPortal() {
+export function NewsPortal({
+  initialArticles,
+  initialCategories,
+  initialRegions,
+  initialDateLabel,
+  initialNavigation,
+}: {
+  initialArticles?: Article[];
+  initialCategories?: { name: string; description: string }[];
+  initialRegions?: string[];
+  initialDateLabel?: string;
+  initialNavigation?: AdaptedNavigation;
+} = {}) {
+  const router = useRouter();
+  const articles =
+    initialArticles && initialArticles.length > 0
+      ? initialArticles
+      : fallbackArticles;
+  const categories =
+    initialCategories && initialCategories.length > 0
+      ? initialCategories
+      : fallbackCategories;
+  const regions =
+    initialRegions && initialRegions.length > 0
+      ? initialRegions
+      : fallbackRegions;
+  const socialLinks: [string, string][] = [
+    [
+      "Instagram",
+      initialNavigation?.socialLinks.instagram ??
+        "https://instagram.com/lampunggehnews",
+    ],
+    [
+      "Facebook",
+      initialNavigation?.socialLinks.facebook ??
+        "https://facebook.com/lampunggeh",
+    ],
+    [
+      "X (@lampunggehh)",
+      initialNavigation?.socialLinks.x ?? "https://x.com/lampunggehh",
+    ],
+  ];
+  const ecosystemLinks: { label: string; url: string }[] =
+    initialNavigation && initialNavigation.ecosystemLinks.length > 0
+      ? initialNavigation.ecosystemLinks
+      : [
+          {
+            label: "Web Lampung Geh (lampuung.com)",
+            url: "https://lampuung.com",
+          },
+          { label: "Lowongan Lampung", url: "https://lowonganlampung.co.id" },
+          {
+            label: "Lampung Geh Store",
+            url: "https://shopee.co.id/lampunggehcatalog",
+          },
+          { label: "Join Kolaborasi", url: "https://lampuung.com/join" },
+        ];
   const [heroIndex, setHeroIndex] = useState(0);
   const bookmarkSnapshot = useSyncExternalStore(
     subscribeToBookmarks,
@@ -308,13 +371,17 @@ export function NewsPortal() {
   );
   const [toast, setToast] = useState("");
   const [latestLimit, setLatestLimit] = useState(5);
-  const [currentDate, setCurrentDate] = useState("");
+  const [currentDate, setCurrentDate] = useState(initialDateLabel ?? "");
 
   const headlines = useMemo(
     () => articles.filter((article) => article.isHeadline),
-    [],
+    [articles],
   );
   const hero = headlines[heroIndex] ?? headlines[0];
+  const breakingArticle = useMemo(
+    () => articles.find((article) => article.isLive) ?? articles[0],
+    [articles],
+  );
   const savedArticles = articles.filter((article) =>
     bookmarks.includes(article.id),
   );
@@ -326,6 +393,7 @@ export function NewsPortal() {
   }, [toast]);
 
   useEffect(() => {
+    if (initialDateLabel) return;
     const updateDate = () => {
       setCurrentDate(
         new Intl.DateTimeFormat("id-ID", {
@@ -341,7 +409,7 @@ export function NewsPortal() {
     updateDate();
     const interval = window.setInterval(updateDate, 60_000);
     return () => window.clearInterval(interval);
-  }, []);
+  }, [initialDateLabel]);
 
   function showMessage(message: string) {
     setToast(message);
@@ -418,6 +486,10 @@ export function NewsPortal() {
   }
 
   function openArticle(article: Article) {
+    if (article.href) {
+      router.push(article.href);
+      return;
+    }
     setActiveArticle(article);
     setFilteredArticles(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -462,14 +534,20 @@ export function NewsPortal() {
                 <span className="live-dot h-1.5 w-1.5 rounded-full bg-white" />
                 BREAKING
               </span>
-              <button
-                className="cursor-pointer truncate text-left font-medium text-white/95 hover:underline"
-                onClick={() => openArticle(articles.find((item) => item.isLive)!)}
-                type="button"
-              >
-                LIVE: Arus Balik Penyeberangan Pelabuhan Bakauheni Terpantau
-                Padat Lancar Malam Ini
-              </button>
+              {breakingArticle ? (
+                <button
+                  className="cursor-pointer truncate text-left font-medium text-white/95 hover:underline"
+                  onClick={() => openArticle(breakingArticle)}
+                  type="button"
+                >
+                  {breakingArticle.isLive ? "LIVE: " : ""}
+                  {breakingArticle.title}
+                </button>
+              ) : (
+                <span className="truncate font-medium text-white/60">
+                  Tidak ada berita terkini
+                </span>
+              )}
             </div>
             <div className="hidden shrink-0 items-center gap-4 text-xs text-white/75 md:flex">
               <span>{currentDate || "\u00a0"}</span>
@@ -719,17 +797,16 @@ export function NewsPortal() {
   const [megaSub, setMegaSubState] = useState("Pemerintahan");
 
   function getMegaMenuArticles(subCategory: string) {
-    let matching = articles.filter(
-      (article) => article.subCategory === subCategory,
+    const matching = articles.filter(
+      (article) =>
+        article.subCategory === subCategory ||
+        article.category === subCategory,
     );
-    if (matching.length < 4) {
-      const additionalNews = articles.filter(
-        (article) =>
-          article.category === "News" && !matching.includes(article),
-      );
-      matching = [...matching, ...additionalNews, ...articles].slice(0, 4);
+    if (matching.length >= 4) {
+      return matching.slice(0, 4);
     }
-    return matching.slice(0, 4);
+    const rest = articles.filter((article) => !matching.includes(article));
+    return [...matching, ...rest].slice(0, 4);
   }
 
   function renderArticleDetail(article: Article) {
@@ -1083,11 +1160,7 @@ export function NewsPortal() {
                 Kabupaten/Kota di Provinsi Lampung tanpa gangguan iklan.
               </p>
               <div className="flex items-center gap-2.5 pt-1">
-                {[
-                  ["Instagram", "https://instagram.com/lampunggehnews"],
-                  ["Facebook", "https://facebook.com/lampunggeh"],
-                  ["X (@lampunggehh)", "https://x.com/lampunggehh"],
-                ].map(([label, href]) => (
+                {socialLinks.map(([label, href]) => (
                   <a
                     className="rounded-lg border border-border-subtle bg-canvas px-3 py-2 text-xs font-bold text-heading transition hover:bg-brand hover:text-white"
                     href={href}
@@ -1148,34 +1221,13 @@ export function NewsPortal() {
                   Ekosistem Lampung Geh
                 </h2>
                 <ul className="space-y-2 text-sm font-semibold text-body">
-                  <li>
-                    <a href="https://lampuung.com" rel="noreferrer" target="_blank">
-                      Web Lampung Geh (lampuung.com)
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="https://lowonganlampung.co.id"
-                      rel="noreferrer"
-                      target="_blank"
-                    >
-                      Lowongan Lampung
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="https://shopee.co.id/lampunggehcatalog"
-                      rel="noreferrer"
-                      target="_blank"
-                    >
-                      Lampung Geh Store
-                    </a>
-                  </li>
-                  <li>
-                    <a href="https://lampuung.com/join" rel="noreferrer" target="_blank">
-                      Join Kolaborasi
-                    </a>
-                  </li>
+                  {ecosystemLinks.map((link) => (
+                    <li key={link.label}>
+                      <a href={link.url} rel="noreferrer" target="_blank">
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </div>
@@ -1198,15 +1250,21 @@ export function NewsPortal() {
 
   const government = articles.filter(
     (article) =>
-      article.subCategory === "Pemerintahan" || article.category === "News",
+      article.subCategory === "Pemerintahan" ||
+      article.category === "Pemerintahan",
   );
   const sports = articles.filter(
     (article) =>
-      article.subCategory === "Olahraga" || article.category === "Lifestyle",
+      article.subCategory === "Olahraga" || article.category === "Olahraga",
   );
   const recommended = articles.filter((article) => article.isRecommended).slice(0, 3);
   const featured = articles
-    .filter((article) => article.isFeatured || article.category === "Cerita Opini")
+    .filter(
+      (article) =>
+        article.isFeatured ||
+        article.category === "Cerita Opini" ||
+        article.subCategory === "Cerita Opini",
+    )
     .slice(0, 2);
   const videos = articles.filter((article) => article.hasVideo);
 

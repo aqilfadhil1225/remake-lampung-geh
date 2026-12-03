@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Article;
+use App\Models\Category;
 use App\Models\Comment;
 use App\Models\LiveReportEntry;
 use App\Models\Tag;
@@ -155,6 +156,12 @@ class DevSampleSeeder extends Seeder
                 $article->tags()->syncWithoutDetaching($tagIds);
             }
         }
+
+        // ------------------------------------------------------------------
+        // 3b. Artikel bulk: ~48 published tersebar merata di SEMUA kategori
+        //     (parent + sub) dan ke-15 tag wilayah. Idempoten via slug.
+        // ------------------------------------------------------------------
+        $this->seedBulkArticles($authorRidho, $authorDea, $editor);
 
         // ------------------------------------------------------------------
         // 4. Live Report entries untuk 2 artikel type=live_report.
@@ -360,7 +367,7 @@ class DevSampleSeeder extends Seeder
                 'featured_image_path' => null,
                 'image_caption' => null,
                 'image_credit' => null,
-                'video_url' => 'https://cdn.lampunggehnews.com/videos/bongkar-narkoba.mp4',
+                'video_url' => 'https://www.youtube.com/watch?v=bongkar-narkoba',
                 'reading_time_minutes' => 4,
                 'views_count' => 670,
                 'published_at' => now()->subHours(40),
@@ -447,7 +454,7 @@ class DevSampleSeeder extends Seeder
                 'featured_image_path' => null,
                 'image_caption' => null,
                 'image_credit' => null,
-                'video_url' => 'https://cdn.lampunggehnews.com/videos/psil-juara.mp4',
+                'video_url' => 'https://player.vimeo.com/video/psil-juara',
                 'reading_time_minutes' => 3,
                 'views_count' => 1500,
                 'published_at' => now()->subMonths(1)->subDays(5),
@@ -573,6 +580,198 @@ class DevSampleSeeder extends Seeder
     }
 
     /**
+     * Seed ~48 artikel published yang tersebar merata di seluruh kategori
+     * (parent maupun sub-kategori dari CategorySeeder) dan seluruh tag
+     * wilayah dari TagSeeder. Idempoten: updateOrCreate berdasarkan slug.
+     */
+    private function seedBulkArticles(User $authorA, User $authorB, User $editor): void
+    {
+        $categories = \App\Models\Category::orderBy('sort_order')->orderBy('id')->get();
+        $regionTagIds = Tag::where('type', 'region')->orderBy('id')->pluck('id')->all();
+
+        if ($categories->isEmpty() || $regionTagIds === []) {
+            return;
+        }
+
+        $titles = self::bulkArticleTitles();
+        $regionScopes = ['bandar_lampung', 'lampung', 'nasional'];
+        $total = 48;
+        $categoryCount = $categories->count();
+        $tagCount = count($regionTagIds);
+
+        for ($i = 0; $i < $total; $i++) {
+            $category = $categories[$i % $categoryCount];
+            $variant = intdiv($i, $categoryCount); // 0 atau 1 (masing-masing kategori dapat 1-2 artikel)
+
+            $categoryTitles = $titles[$category->slug] ?? null;
+
+            if ($categoryTitles === null) {
+                continue;
+            }
+
+            $title = $categoryTitles[$variant] ?? $categoryTitles[0];
+            $slug = Str::slug($title);
+            $author = ($i % 2 === 0) ? $authorA : $authorB;
+
+            $tagIds = array_values(array_unique([
+                $regionTagIds[$i % $tagCount],
+                $regionTagIds[($i + 5) % $tagCount],
+            ]));
+
+            $article = Article::updateOrCreate(
+                ['slug' => $slug],
+                [
+                    'category_id' => $category->id,
+                    'author_id' => $author->id,
+                    'editor_id' => ($i % 3 === 0) ? $editor->id : null,
+                    'title' => $title,
+                    'excerpt' => 'Ringkasan: '.$title.'.',
+                    'content' => '<p>'.$title.'.</p><p>Konten contoh untuk pengembangan — artikel ini digenerate otomatis oleh DevSampleSeeder.</p><p>LampungGeh menyajikan berita lokal, regional, dan nasional untuk pembaca di seluruh Indonesia.</p>',
+                    'type' => 'standard',
+                    'live_status' => null,
+                    'region_scope' => $regionScopes[$i % count($regionScopes)],
+                    'status' => 'published',
+                    'editor_note' => null,
+                    'is_headline' => ($i % 9 === 0),
+                    'is_breaking' => false,
+                    'is_recommended' => ($i % 4 === 0),
+                    'is_featured' => ($i % 6 === 0),
+                    'is_sponsored' => false,
+                    'sponsor_name' => null,
+                    'featured_image_path' => null,
+                    'image_caption' => null,
+                    'image_credit' => null,
+                    'video_url' => null,
+                    'reading_time_minutes' => 3 + ($i % 5),
+                    'views_count' => ($i * 137) % 3000,
+                    'published_at' => now()->subDays(47 - $i)->subHours($i % 24),
+                ],
+            );
+
+            $article->tags()->syncWithoutDetaching($tagIds);
+        }
+    }
+
+    /**
+     * Dua judul contoh per slug kategori (parent + sub) dari CategorySeeder.
+     *
+     * @return array<string, array<int, string>>
+     */
+    private static function bulkArticleTitles(): array
+    {
+        return [
+            'news' => [
+                'Ringkasan Berita Utama Lampung Hari Ini',
+                'Kabar Terbaru dari Berbagai Daerah Lampung',
+            ],
+            'ekonomi' => [
+                'UMKM Lampung Genjot Ekspor Produk Lokal',
+                'Harga Cabai di Pasar Tradisional Tetap Stabil',
+            ],
+            'foto' => [
+                'Galeri Foto: Kemacetan Pagi di Jalur Pantura',
+                'Momen Langka Elang di Kawasan Konservasi Lampung',
+            ],
+            'pemerintahan' => [
+                'DPRD Lampung Bahas Raperda Perlindungan Data',
+                'Sekda Lampung Tinjau Program PAD Digital',
+            ],
+            'peristiwa' => [
+                'Cuaca Ekstrem Diprediksi Melanda Akhir Pekan',
+                'Longsor Susulan di Lereng Way Kanan Ditangani',
+            ],
+            'bencana-alam' => [
+                'BMKG Waspadai Gelombang Tinggi di Perairan Lampung',
+                'Status Siaga Banjir di DAS Way Seputih Ditingkatkan',
+            ],
+            'kebakaran' => [
+                'Kebakaran Pasar Rakyat Berhasil Dipadamkan',
+                'Damkar Amankan Gudang di Kawasan Industri',
+            ],
+            'kecelakaan' => [
+                'Kecelakaan Beruntun di Km 12 Tol Trans-Sumatera',
+                'Kapal Feri Kembali Beroperasi Setelah Cuaca Membaik',
+            ],
+            'kriminal' => [
+                'Polres Bongkar Sindikat Pungli di Terminal',
+                'Polisi Tetapkan Tersangka Kasus ITE Terbaru',
+            ],
+            'narkoba' => [
+                'BNNP Amankan Narkoba Senilai Miliaran di Pelabuhan',
+                'Polisi Gerebek Rumah Produksi Pil Ekstasi',
+            ],
+            'pembunuhan' => [
+                'Polisi Tangkap Pelaku Pembunuhan Berencana di Tanggamus',
+                'Kasus Pembunuhan Ketua RT Diangkat ke Penyidikan',
+            ],
+            'penangkapan' => [
+                'Polres Tangkap Buronan Perampokan Berlagak sebagai Petani',
+                'DPO Kasus Penipuan Investasi Ditangkap di Lampung',
+            ],
+            'pencurian' => [
+                'Polisi Tangkap Pencuri Motor yang Beroperasi di Tiga Kecamatan',
+                'Modus Baru Pencurian Sepeda Motor di Wilayah Metro',
+            ],
+            'penganiayaan' => [
+                'Pelaku Penganiayaan Ekor Tanpa Izin Ditangkap',
+                'Polisi Ungkap Motif Keributan Antar Pemuda',
+            ],
+            'penipuan' => [
+                'Warga Hati-hati Modus Penipuan Pinjaman Online',
+                'Polisi Bekuk Penipu Lowongan Kerja ke Luar Negeri',
+            ],
+            'cerita-opini' => [
+                'Mengapa Cerita Daerah Layak Diangkat ke Permukaan?',
+                'Jurnalisme Data untuk Pembangunan Lampung',
+            ],
+            'feature' => [
+                'Jejak Wisata Ziarah di Kabupaten Lampung',
+                'Bertahan Hidup di Tengah Gempuran Industri',
+            ],
+            'opini' => [
+                'Tantangan Sektor Perikanan Lampung di Era Modern',
+                'Refleksi Tahun Kebijakan Publik Lampung',
+            ],
+            'lifestyle' => [
+                'Tren Fashion Lokal Lampung Mulai Dilirik Pasar',
+                'Kehidupan Sehat di Tengah Kesibukan Kota',
+            ],
+            'milenial' => [
+                'Milenial Lampung Mulai Melek Investasi Properti',
+                'Generasi Muda dan Tantangan Ketenagakerjaan',
+            ],
+            'olahraga' => [
+                'Arena Sepakbola Mini Lampung Memanas Pekan Ini',
+                'Atlet Panahan Lampung Lolos Kejurnas',
+            ],
+            'tips-lifestyle' => [
+                '5 Tips Sehat ala Dokter Lampung untuk Pekerja Kantoran',
+                'Panduan Merawat Kulit di Iklim Tropis',
+            ],
+            'wisata-kuliner' => [
+                'Kuliner Legendaris Lampung yang Wajib Dicoba',
+                'Festival Kuliner Nusantara Hadir di Lampung',
+            ],
+            'hotel-dan-penginapan' => [
+                'Hotel Bintang Lima Baru Resmi Beroperasi',
+                'Daftar Penginapan Favorit di Pesisir Barat Lampung',
+            ],
+            'rekomendasi-tempat' => [
+                '5 Destinasi Menarik untuk Liburan Akhir Pekan',
+                'Spot Foto Kekinian di Tengah Kota Bandar Lampung',
+            ],
+            'wisata-alam' => [
+                'Telaga Terpencil di Lampung Utara Jadi Destinasi Baru',
+                'Kebun Teh Lampung Menarik Wisatawan Asing',
+            ],
+            'wisata-budaya' => [
+                'Pawai Budaya Menyambut Tahun Baru di Lampung',
+                'Museum Budaya Lampung Kembali Dibuka untuk Publik',
+            ],
+        ];
+    }
+
+    /**
      * Seed Live Report entries untuk artikel type=live_report.
      */
     private function seedLiveReportEntries(User $author): void
@@ -672,9 +871,9 @@ class DevSampleSeeder extends Seeder
      */
     private function categoryId(string $slug): int
     {
-        /** @var \App\Models\Category|null $category */
-        $category = \App\Models\Category::where('slug', $slug)->first();
+        /** @var Category|null $category */
+        $category = Category::where('slug', $slug)->first();
 
-        return $category?->id ?? \App\Models\Category::query()->value('id') ?? 1;
+        return $category?->id ?? Category::query()->value('id') ?? 1;
     }
 }

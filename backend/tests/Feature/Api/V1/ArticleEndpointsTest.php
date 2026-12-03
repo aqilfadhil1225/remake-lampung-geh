@@ -66,7 +66,7 @@ class ArticleEndpointsTest extends TestCase
             'type' => 'standard',
             'region_scope' => 'lampung',
             'status' => 'published',
-            'video_url' => 'https://cdn.lampunggehnews.com/videos/kopi.mp4',
+            'video_url' => 'https://www.youtube.com/watch?v=kopi-lampung',
             'published_at' => now()->setDate(2026, 11, 20),
         ]);
         $published->tags()->attach($bandarLampung->id);

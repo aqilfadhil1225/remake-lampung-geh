@@ -879,7 +879,7 @@
       },
       "NavigationPayload": {
         "type": "object",
-        "required": ["header_categories", "region_tags", "ecosystem_links", "social_links"],
+        "required": ["header_categories", "region_tags", "ecosystem_links", "social_links", "header_menus", "footer_menus"],
         "properties": {
           "header_categories": {
             "type": "array",
@@ -908,6 +908,31 @@
               "facebook": { "type": "string", "format": "uri" },
               "x": { "type": "string", "format": "uri" }
             }
+          },
+          "header_menus": {
+            "type": "array",
+            "description": "Pohon menu header 2 level dari menu_items",
+            "items": { "$ref": "#/components/schemas/MenuItemNode" }
+          },
+          "footer_menus": {
+            "type": "array",
+            "description": "Pohon menu footer 2 level dari menu_items",
+            "items": { "$ref": "#/components/schemas/MenuItemNode" }
+          }
+        }
+      },
+      "MenuItemNode": {
+        "type": "object",
+        "required": ["id", "label", "url", "open_in_new_tab", "icon", "children"],
+        "properties": {
+          "id": { "type": "integer", "example": 12 },
+          "label": { "type": "string", "example": "Ekonomi" },
+          "url": { "type": "string", "example": "/category/ekonomi/" },
+          "open_in_new_tab": { "type": "boolean", "example": false },
+          "icon": { "type": ["string", "null"], "example": null },
+          "children": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MenuItemNode" }
           }
         }
       },
@@ -957,7 +982,8 @@
               "article.archived",
               "live_report.entry_added",
               "comment.approved",
-              "page.updated"
+              "page.updated",
+              "navigation.updated"
             ]
           },
           "paths": {
