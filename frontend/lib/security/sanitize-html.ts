@@ -1,4 +1,5 @@
 import sanitizeHtml from "sanitize-html";
+import { normalizeMediaUrl } from "@/lib/media";
 
 export function sanitizeArticleHtml(
   dirty: string | null | undefined,
@@ -48,6 +49,13 @@ export function sanitizeArticleHtml(
           };
         }
         return { tagName: "a", attribs };
+      },
+      img: (_tagName, attribs) => {
+        const src = normalizeMediaUrl(attribs.src, "");
+        return {
+          tagName: "img",
+          attribs: { ...attribs, src: src || "/placeholder-news.svg" },
+        };
       },
     },
   });

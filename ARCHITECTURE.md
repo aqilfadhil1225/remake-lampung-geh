@@ -423,6 +423,7 @@ sequenceDiagram
 | `GET` | `/api/v1/pages/{slug}` | Konten halaman statis | `api-public-read` |
 | `GET` | `/api/v1/sitemap/news` | Data sitemap berita untuk SEO | `api-public-read` |
 | `POST` | `/api/revalidate` *(Next.js)* | Trigger revalidasi cache Next.js dari Laravel queue | Header `X-Revalidate-Secret` |
+| `GET` | `/api/media/[...path]` *(Next.js)* | Proxy media same-origin ke `/storage/*` backend (anti-SSRF/path-traversal, validasi MIME gambar, `X-Content-Type-Options: nosniff`) | Same-origin / Public |
 
 ### 6.2. Piramida Pengujian & Strategi CI
 

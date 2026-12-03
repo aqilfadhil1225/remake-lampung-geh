@@ -6,8 +6,8 @@ import type {
 } from "@/lib/api/endpoints";
 import {
   formatShortWib,
+  normalizeMediaUrl,
   regionLabel,
-  sanitizeUrl,
   toArticleHref,
 } from "@/lib/adapters/home";
 
@@ -47,7 +47,7 @@ export type AdaptedArticleList = {
 };
 
 function cardImage(card: ArticleCardSchema): string {
-  return sanitizeUrl(
+  return normalizeMediaUrl(
     card.featured_image?.variants.card ??
       card.featured_image?.variants.detail ??
       card.featured_image?.variants.thumbnail,
