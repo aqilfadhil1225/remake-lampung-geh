@@ -498,7 +498,7 @@
     {{-- Site Header --}}
     <header class="lg-header">
         <div class="lg-header-inner">
-            <a href="{{ url('/') }}" class="lg-logo-link" aria-label="Lampung Geh News — Beranda">
+            <a href="{{ config('app.frontend_url', 'http://localhost:3000') }}" class="lg-logo-link" aria-label="Lampung Geh News — Beranda">
                 <img
                     src="{{ asset('images/logo-lampung-geh-news.png') }}"
                     alt="Lampung Geh News"
@@ -507,7 +507,7 @@
             </a>
 
             <div class="lg-header-actions">
-                <a href="{{ url('/') }}" class="lg-home-btn">
+                <a href="{{ config('app.frontend_url', 'http://localhost:3000') }}" class="lg-home-btn">
                     &larr; Beranda
                 </a>
             </div>
