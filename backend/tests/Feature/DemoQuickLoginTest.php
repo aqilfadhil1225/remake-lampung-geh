@@ -116,15 +116,19 @@ class DemoQuickLoginTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_login_page_shows_demo_buttons_only_when_enabled(): void
+    public function test_login_page_never_shows_demo_buttons(): void
     {
         $this->seed(RoleSeeder::class);
         $this->makeUserWithRole('admin');
 
         config(['app.demo_quick_login' => false]);
-        $this->get('/admin/login')->assertDontSee('demo-login-buttons');
+        $this->get('/admin/login')
+            ->assertDontSee('demo-login-buttons')
+            ->assertDontSee('Akses Cepat Demo');
 
         config(['app.demo_quick_login' => true]);
-        $this->get('/admin/login')->assertSee('demo-login-buttons');
+        $this->get('/admin/login')
+            ->assertDontSee('demo-login-buttons')
+            ->assertDontSee('Akses Cepat Demo');
     }
 }

@@ -31,10 +31,6 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('Lampung Geh CMS')
             ->login(Login::class)
             ->renderHook(
-                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
-                fn (): string => view('filament.demo-login-buttons')->render(),
-            )
-            ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,
                 fn (): string => view('filament.demo-account-switcher')->render(),
             )
