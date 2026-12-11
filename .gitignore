@@ -14,3 +14,12 @@ build/
 
 .schemathesis/
 .hypothesis/
+
+# SQLite artifacts (local dev & testing)
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+backend/database/*.sqlite
+backend/database/*.sqlite-wal
+backend/database/*.sqlite-shm
+backend/database/testing.sqlite

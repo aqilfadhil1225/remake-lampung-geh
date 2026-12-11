@@ -1,177 +1,130 @@
-# Lampung Geh — Local Development Setup
+# Lampung Geh — Panduan Setup Lokal Lintas OS (Tanpa Docker)
 
-Panduan menyiapkan stack Lampung Geh News secara lokal: **Laravel API** (`backend/`, PHP) + **Next.js frontend** (`frontend/`) + **MySQL 8**.
+Panduan menjalankan stack Lampung Geh News (**Laravel 12 API + Filament CMS** di `backend/` dan **Next.js 16** di `frontend/`) di **Windows**, **macOS**, dan **Linux/WSL2** tanpa Docker.
 
-## Prerequisites
+Default dev lokal menggunakan **SQLite (zero-config)** dengan WAL mode otomatis, sehingga tidak perlu menginstall atau menyalakan MySQL/Redis terlebih dahulu.
 
-| Tool | Versi | Keterangan |
+---
+
+## 1. Prerequisites
+
+| Tool | Versi Minimal | Keterangan |
 | --- | --- | --- |
-| PHP | **>= 8.3** | Wajib — `composer.json` mematok `platform.php: 8.3.0`. Ekstensi: `intl`, `gd`, `exif`, `zip`, `pdo_mysql`, `fileinfo` |
-| Composer | terbaru | Untuk install dependency backend |
-| Node.js | 20+ | Untuk frontend Next.js |
-| MySQL | 8.x | Database `lampunggeh` (bisa diganti SQLite untuk testing cepat) |
-| Redis | opsional | Hanya untuk production / VPS — dev default memakai driver `database` |
+| PHP | **>= 8.2** (disarankan 8.3) | Ekstensi wajib: `gd` (dengan dukungan WebP), `intl`, `pdo_sqlite`, `pdo_mysql`, `fileinfo`, `mbstring`, `zip` |
+| Composer | terbaru | Package manager PHP |
+| Node.js | **>= 20** | Untuk root scripts & frontend Next.js |
+| MySQL 8 / Redis | opsional | Hanya jika ingin switch dari SQLite/file/database driver |
 
-> **Tanpa Redis?** Tidak masalah. `.env.example` backend sudah default ke
-> `CACHE_STORE=database`, `QUEUE_CONNECTION=database`, `SESSION_DRIVER=database`.
-> Redis hanya perlu jika Anda ingin switch ke `redis` di server produksi.
+### Instalasi Prerequisite per OS
 
----
-
-## Path A — Windows Native (Laragon / Herd / XAMPP)
-
- Cocok jika Anda ingin menjalankan semuanya di Windows tanpa WSL.
-
-1. Install **Laragon** (disarankan), **Laravel Herd**, atau **XAMPP**.
-   - Pastikan PHP yang aktif >= 8.3 dan ekstensi di atas aktif
-     (Laragon: *Menu → PHP → php.ini*).
-2. Start MySQL dari panel Laragon/XAMPP, buat database `lampunggeh`
-   (atau biarkan `dev:setup` memakai default `.env.example`).
-3. Di `backend/`:
-
-   ```bat
-   composer install
-   composer run dev:doctor
-   composer run dev:setup
-   ```
-
-   `dev:setup` akan: copy `.env`, generate `APP_KEY`, jalankan migrasi +
-   seeder (60 artikel contoh, kategori, menu, halaman statis), dan membuat
-   symlink `public/storage`.
-
-4. Di `frontend/`:
-
-   ```bat
-   npm ci
-   copy .env.example .env.local
-   npm run dev
-   ```
-
-5. Buka `http://localhost:3000` (frontend) dan `http://localhost:8000`
-   (API / Filament admin di `/admin`).
+- **Windows (Native):**
+  - Install **Laragon** (disarankan) atau **Laravel Herd**, serta **Node.js 20+ LTS**.
+  - Pastikan folder `php` dan `composer` terdaftar di `PATH` (atau gunakan Terminal bawaan Laragon/Herd).
+  - Aktifkan ekstensi PHP di `php.ini` (*Laragon: Menu → PHP → php.ini*): pastikan `extension=gd`, `extension=intl`, `extension=pdo_sqlite`, `extension=pdo_mysql`, `extension=fileinfo`, `extension=mbstring`, `extension=zip` tidak diberi tanda `;`.
+- **macOS:**
+  ```bash
+  brew install php@8.3 composer node@20
+  ```
+- **Linux / WSL2 (Ubuntu/Debian):**
+  ```bash
+  sudo apt update
+  sudo apt install -y php8.3-cli php8.3-gd php8.3-intl php8.3-sqlite3 php8.3-mysql php8.3-mbstring php8.3-xml php8.3-zip composer nodejs npm
+  ```
 
 ---
 
-## Path B — WSL Ubuntu
+## 2. Quick Start Pasca-`git clone`
 
- Cocok untuk environment yang mirip Linux/produksi. Redis opsional.
+Jalankan dari **root repository** (`LampungGeh/`):
 
 ```bash
-# 1. Pastikan PHP 8.3+ CLI tersedia di WSL
-php -v
+npm run doctor   # Cek seluruh syarat wajib & opsional QA
+npm run setup    # Setup idempoten (.env, key, deps, SQLite, migrate+seed, storage link, Vite build)
+npm run dev      # Jalankan [API], [QUEUE], dan [WEB] sekaligus dalam 1 terminal
+```
 
-# 2. Backend
-cd backend
-composer install
-composer run dev:doctor   # cek php, ekstensi, .env, DB, storage link
-composer run dev:setup    # idempotent: .env, APP_KEY, migrate+seed, storage link
+### Apa yang dilakukan `npm run setup`?
+1. Menyalin `backend/.env.example` → `backend/.env` dan `frontend/.env.example` → `frontend/.env.local` **hanya jika belum ada** (aman jika sudah punya konfigurasi MySQL sendiri).
+2. Menyamakan `NEXT_REVALIDATE_SECRET` antara backend dan frontend, serta mengisi `DEV_SAMPLE_PASSWORD` lokal jika masih kosong.
+3. Menjalankan `composer install` (`backend/`) dan `npm install`/`ci` (`backend/` & `frontend/`).
+4. Menggenerate `APP_KEY` jika kosong, membuat `backend/database/database.sqlite` jika `DB_CONNECTION=sqlite`, lalu menjalankan `migrate --force`, seeder dasar, dan `DevSampleSeeder`.
+5. Membuat symlink `backend/public/storage` (otomatis mencoba fallback `mklink /J` junction di Windows bila symlink ditolak).
+6. Menjalankan `npm --prefix backend run build`.
 
-# 3. Frontend
-cd ../frontend
-npm ci
-cp .env.example .env.local
+---
+
+## 3. Alur Harian & Pasca-`git pull`
+
+Setiap kali menarik perubahan terbaru dari Git:
+
+```bash
+git pull
+npm run sync
+```
+
+`npm run sync` akan memperbarui dependency (`composer install`, `npm install`), menjalankan migrasi baru (`migrate --force`), membersihkan cache (`optimize:clear`), dan membangun ulang asset Vite backend.
+
+Untuk menyalakan server development:
+
+```bash
 npm run dev
 ```
 
-Opsional — aktifkan Redis bila diinginkan:
+Tiga proses akan berjalan bersamaan dalam 1 terminal dengan prefix log:
+- `[API]  ` → `http://127.0.0.1:8000` (Laravel API + Filament CMS)
+- `[QUEUE]` → `php artisan queue:work --tries=3` (memproses upload media & revalidasi frontend)
+- `[WEB]  ` → `http://127.0.0.1:3000` (Next.js frontend)
 
-```bash
-sudo apt install redis-server
-sudo service redis-server start
-```
-
-Lalu di `backend/.env` set `CACHE_STORE=redis`, `QUEUE_CONNECTION=redis`,
-`SESSION_DRIVER=redis` dan `php artisan config:clear`.
+Tekan `Ctrl+C` untuk menghentikan seluruh tree proses dengan bersih.
 
 ---
 
-## 1-Command Setup
+## 4. Quick-Login Admin Panel (`/admin/login`)
 
-Di `backend/` (setelah `composer install`):
+Buka **`http://127.0.0.1:8000/admin/login`** di browser.
 
-```bash
-composer run dev:doctor   # hanya cek prerequisites, exit 1 jika gagal
-composer run dev:setup    # perbaiki otomatis yang bisa diperbaiki
-```
+Saat `APP_ENV=local` (atau `testing`) **dan** `DEMO_QUICK_LOGIN=true` di `backend/.env`, tiga tombol quick-login akan tampil di bawah form login:
+- **Login sebagai Admin** (`admin@lampunggehnews.local`)
+- **Login sebagai Editor** (`editor@lampunggehnews.local`)
+- **Login sebagai Reporter** (`reporter@lampunggehnews.local`)
 
-Di `frontend/`:
-
-```bash
-npm ci
-cp .env.example .env.local   # Windows: copy .env.example .env.local
-```
-
-Nilai `INTERNAL_API_KEY` dan `NEXT_REVALIDATE_SECRET` di
-`frontend/.env.example` sudah diisi default **LOCAL DEV ONLY** yang cocok
-dengan `backend/.env.example` — tidak perlu diubah untuk dev lokal.
+> **Keamanan (Guard 2 Lapis):** Fitur quick-login otomatis mati (tombol tidak dirender & endpoint `POST /admin/demo-login` mengembalikan `HTTP 404`) jika `APP_ENV` bukan `local`/`testing` **atau** `DEMO_QUICK_LOGIN` bukan `true`. Jangan pernah mengaktifkan `DEMO_QUICK_LOGIN=true` di server production.
 
 ---
 
-## Menjalankan 3 Proses
+## 5. Switch SQLite ↔ MySQL 8
 
-Stack membutuhkan tiga proses berjalan bersamaan:
+Secara default `backend/.env.example` memakai SQLite (`DB_CONNECTION=sqlite`). Untuk beralih ke **MySQL 8**:
 
-| Proses | Perintah | Port |
-| --- | --- | --- |
-| Laravel API | `cd backend && php artisan serve` | `8000` |
-| Queue Worker | `cd backend && php artisan queue:listen` (atau `queue:work`) | — |
-| Next.js | `cd frontend && npm run dev` | `3000` |
-
-Catatan:
-
-- `queue:listen` lebih ringan untuk dev; `queue:work` lebih cepat untuk
-  volume tinggi. Keduanya memproses job `database` queue (notifikasi,
-  revalidate webhook, dll).
-- Queue worker **wajib** agar artikel baru memicu revalidation ke
-  frontend (`NEXT_REVALIDATE_*` di backend).
-- Frontend membaca API via `API_BASE_URL` (server-side) dan media via
-  `NEXT_PUBLIC_MEDIA_ORIGIN`.
-
----
-
-## Demo Quick Login (RBAC Testing)
-
-Untuk mencoba login cepat sebagai role berbeda di halaman Filament
-(`http://localhost:8000/admin`):
-
-1. Di `backend/.env` set:
-
+1. Pastikan MySQL 8 berjalan dan buat database `lampunggeh`.
+2. Edit `backend/.env`:
    ```env
-   DEMO_QUICK_LOGIN=true
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=lampunggeh
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+   *(Beri tanda `#` pada `DB_CONNECTION=sqlite` dan `DB_DATABASE=database/database.sqlite`.)*
+3. Jalankan migrasi & seeder ulang:
+   ```bash
+   php backend/artisan config:clear
+   php backend/artisan migrate --seed --force
+   php backend/artisan db:seed --class=DevSampleSeeder --force
    ```
 
-2. `php artisan config:clear`
-3. Login page admin akan menampilkan tombol quick-login per role.
-
-> **PERINGATAN:** Jangan pernah set `DEMO_QUICK_LOGIN=true` di production.
-> `DemoAuth` juga menolak berjalan saat `APP_ENV=production`, tapi tetap
-> jangan andalkan itu — selalu `false` di environment publik.
+Untuk kembali ke SQLite, cukup kembalikan `DB_CONNECTION=sqlite` dan `DB_DATABASE=database/database.sqlite`, lalu jalankan `php backend/artisan config:clear`.
 
 ---
 
-## Troubleshooting
+## 6. Troubleshooting Umum
 
 | Gejala | Penyebab | Solusi |
 | --- | --- | --- |
-| `dev:doctor` FAIL `extension: intl/gd/... is NOT loaded` | Ekstensi PHP belum aktif (umum di Windows) | Tambah `extension=intl`, `extension=gd`, dll ke `php.ini` (Laragon: *Menu → PHP → php.ini*; XAMPP: `C:\xampp\php\php.ini`; WSL: `/etc/php/8.3/cli/php.ini`), restart PHP, ulangi doctor |
-| `dev:setup` gagal membuat `public/storage` — error **1314** (`A required privilege is not held by the client`) | Windows non-admin tidak boleh membuat symlink | Jalankan terminal **as Administrator**, atau di Laragon aktifkan *Terminal → run as administrator*; alternatif: `php artisan storage:link` dari shell admin |
-| `Class "Redis" not found` / koneksi Redis ditolak | Redis client/server tidak jalan | Dev default memakai `database` driver — pastikan `CACHE_STORE`/`QUEUE_CONNECTION`/`SESSION_DRIVER` tidak diubah ke `redis` kecuali Redis benar-benar berjalan |
-| File `.env` / script error aneh setelah copy dari Windows | **CRLF line endings** | Simpan `.env` dengan LF: `dos2unix backend/.env` atau di editor set *Files: LF*. Git: `git config core.autocrlf input` |
-| `419 Page Expired` / session error di balik Tailscale / reverse proxy | `trustProxies` hanya trusts `127.0.0.1`, `::1` | Akses via `localhost`/`127.0.0.1`, atau tambahkan IP proxy Anda ke `trustProxies(at: [...])` di `backend/bootstrap/app.php` — **jangan** pakai `'*'` (bisa spoof `X-Forwarded-For` untuk bypass rate limit) |
-| Frontend 500 / gambar tidak muncul | `NEXT_PUBLIC_MEDIA_ORIGIN` kosong/salah | Set `NEXT_PUBLIC_MEDIA_ORIGIN=http://127.0.0.1:8000` di `frontend/.env.local` lalu restart `next dev` |
-| Artikel tidak muncul di frontend | Backend belum migrate/seed atau queue worker mati | `php artisan migrate --seed` (sudah di `dev:setup`), pastikan `php artisan serve` jalan, cek `storage/logs/laravel.log` |
-| `npm audit` / install lambat | Registry issue | `npm ci` (bukan `npm install`) untuk install deterministik dari lockfile |
-
----
-
-## Struktur Proyek
-
-```
-LampungGeh/
-├── backend/    # Laravel 12 API + Filament admin (/admin)
-├── frontend/   # Next.js 16 (App Router, cacheComponents)
-├── contract/   # openapi.json (sumber generate types frontend)
-└── scripts/    # helper tooling
-```
-
-Selengkapnya lihat `README.MD` dan `frontend/AGENTS.md`.
+| `npm run doctor` gagal ekstensi PHP (`gd`, `intl`, `pdo_sqlite`, dll) | Ekstensi belum diaktifkan di `php.ini` | Buka `php.ini` (`php --ini`), hapus `;` di depan `extension=...`, restart terminal/Laragon, lalu ulangi `npm run doctor` |
+| `storage:link` gagal di Windows (error **1314** *A required privilege is not held by the client*) | User Windows non-admin tidak diizinkan membuat symlink | `npm run setup` otomatis mencoba `mklink /J` junction; jika tetap gagal, buka terminal **Run as Administrator** lalu jalankan `php backend/artisan storage:link` |
+| Login admin gagal / `419 Page Expired` / loop redirect | Mencampur `localhost` dan `127.0.0.1`, atau `SESSION_SECURE_COOKIE=true` di HTTP lokal | Selalu akses lewat **`http://127.0.0.1:8000/admin`** dan **`http://127.0.0.1:3000`**, serta pastikan `SESSION_SECURE_COOKIE=false` di `backend/.env` |
+| Error `Akun demo untuk role '...' belum tersedia` | `DevSampleSeeder` belum dijalankan | Isi `DEV_SAMPLE_PASSWORD` di `backend/.env` lalu jalankan `php backend/artisan db:seed --class=DevSampleSeeder` (atau jalankan `npm run setup`) |
+| Port `8000` atau `3000` sudah terpakai | Ada proses Laravel/Next.js lama yang masih berjalan | Hentikan proses lama (`taskkill` di Windows atau `lsof -ti :8000 \| xargs kill` di macOS/Linux) |
+| Line ending error pada script setelah clone di Windows | Git mengonversi LF ke CRLF | Repo sudah menyertakan `.gitattributes` (`eol=lf`). Jika file terlanjur CRLF, jalankan `git add --renormalize .` atau `git checkout -- .` |

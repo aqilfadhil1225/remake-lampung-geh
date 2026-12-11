@@ -15,12 +15,12 @@ class DemoAuth
     public const ROLES = ['admin', 'editor', 'reporter'];
 
     /**
-     * Fail-closed gate: demo login is only available outside production AND
-     * when explicitly enabled via DEMO_QUICK_LOGIN=true.
+     * Fail-closed 2-layer gate: demo login is only available in local/testing
+     * environments AND when explicitly enabled via DEMO_QUICK_LOGIN=true.
      */
     public static function isEnabled(): bool
     {
-        return ! app()->isProduction() && config('app.demo_quick_login') === true;
+        return app()->environment(['local', 'testing']) && config('app.demo_quick_login') === true;
     }
 
     /**

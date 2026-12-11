@@ -94,10 +94,15 @@ class SidebarController extends BaseController
      */
     private function monthlyArchives(): array
     {
+        $driver = Article::query()->getConnection()->getDriverName();
+        $dateSelect = $driver === 'sqlite'
+            ? "CAST(strftime('%Y', published_at) AS INTEGER) as year, CAST(strftime('%m', published_at) AS INTEGER) as month, COUNT(*) as count"
+            : 'YEAR(published_at) as year, MONTH(published_at) as month, COUNT(*) as count';
+
         $rows = Article::query()
             ->where('status', 'published')
             ->whereNotNull('published_at')
-            ->selectRaw('YEAR(published_at) as year, MONTH(published_at) as month, COUNT(*) as count')
+            ->selectRaw($dateSelect)
             ->groupBy('year', 'month')
             ->orderByDesc('year')
             ->orderByDesc('month')

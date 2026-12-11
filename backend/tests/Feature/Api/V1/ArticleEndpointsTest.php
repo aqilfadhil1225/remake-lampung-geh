@@ -15,6 +15,7 @@ use Database\Seeders\TagSeeder;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class ArticleEndpointsTest extends TestCase
@@ -38,13 +39,13 @@ class ArticleEndpointsTest extends TestCase
     protected function tearDown(): void
     {
         // Bersihkan row commit dari DatabaseTruncation agar test RefreshDatabase berikutnya bersih.
-        DB::statement('SET FOREIGN_KEY_CHECKS=0');
+        Schema::disableForeignKeyConstraints();
         Comment::query()->truncate();
         LiveReportEntry::query()->truncate();
         DB::table('article_tag')->truncate();
         Article::query()->truncate();
         User::query()->truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1');
+        Schema::enableForeignKeyConstraints();
 
         parent::tearDown();
     }

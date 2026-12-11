@@ -122,9 +122,40 @@ class DemoQuickLoginTest extends TestCase
         $this->makeUserWithRole('admin');
 
         config(['app.demo_quick_login' => false]);
-        $this->get('/admin/login')->assertDontSee('demo-login-buttons');
+        $this->get('/admin/login')
+            ->assertDontSee('demo-login-buttons')
+            ->assertDontSee('Login sebagai Admin');
 
         config(['app.demo_quick_login' => true]);
-        $this->get('/admin/login')->assertSee('demo-login-buttons');
+        $this->get('/admin/login')
+            ->assertSee('demo-login-buttons')
+            ->assertSee('Login sebagai Admin')
+            ->assertSee('Login sebagai Editor')
+            ->assertSee('Login sebagai Reporter');
+    }
+
+    public function test_login_page_hides_demo_buttons_outside_local_or_testing(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $this->makeUserWithRole('admin');
+        config(['app.demo_quick_login' => true]);
+
+        $this->app['env'] = 'production';
+        $this->get('/admin/login')->assertDontSee('demo-login-buttons');
+
+        $this->app['env'] = 'staging';
+        $this->get('/admin/login')->assertDontSee('demo-login-buttons');
+    }
+
+    public function test_demo_login_returns_friendly_error_when_seeded_account_missing(): void
+    {
+        $this->seed(RoleSeeder::class);
+        config(['app.demo_quick_login' => true]);
+
+        $response = $this->post('/admin/demo-login', ['role' => 'admin']);
+
+        $response->assertRedirect('/admin/login');
+        $response->assertSessionHasErrors('demo_login');
+        $this->assertGuest();
     }
 }

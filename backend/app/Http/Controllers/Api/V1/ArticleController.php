@@ -228,15 +228,15 @@ class ArticleController extends BaseController
     }
 
     /**
-     * Pencarian FULLTEXT MySQL InnoDB dengan sanitasi input aman.
+     * Pencarian artikel dengan FULLTEXT pada MySQL/MariaDB dan fallback LIKE pada SQLite.
      *
      * @return array<string, mixed>|null
      */
     private function filterSearch(Builder $query, string $q): ?array
     {
-        $booleanQuery = $this->buildBooleanQuery($q);
+        $words = $this->extractSearchWords($q);
 
-        if ($booleanQuery === '') {
+        if ($words->isEmpty()) {
             $query->whereRaw('1 = 0');
 
             return [
@@ -246,7 +246,24 @@ class ArticleController extends BaseController
             ];
         }
 
-        $query->whereRaw('MATCH(title, excerpt, content) AGAINST(? IN BOOLEAN MODE)', [$booleanQuery]);
+        $driver = $query->getConnection()->getDriverName();
+
+        if (in_array($driver, ['mysql', 'mariadb'], true)) {
+            $booleanQuery = $words
+                ->map(fn (string $w) => '+'.$this->escapeWord($w).'*')
+                ->implode(' ');
+            $query->whereRaw('MATCH(title, excerpt, content) AGAINST(? IN BOOLEAN MODE)', [$booleanQuery]);
+        } else {
+            foreach ($words as $word) {
+                $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $word);
+                $like = '%'.$escaped.'%';
+                $query->where(function (Builder $subQuery) use ($like): void {
+                    $subQuery->where('title', 'like', $like)
+                        ->orWhere('excerpt', 'like', $like)
+                        ->orWhere('content', 'like', $like);
+                });
+            }
+        }
 
         return [
             'type' => 'search',
@@ -256,16 +273,17 @@ class ArticleController extends BaseController
     }
 
     /**
-     * Sanitasi input q menjadi boolean query aman: hapus operator boolean,
-     * pecah per kata >= 2 char, bentuk `+kata1* +kata2*`.
+     * Sanitasi input q menjadi kata kunci aman (>= 2 karakter, bebas operator boolean).
+     *
+     * @return SupportCollection<int, string>
      */
-    private function buildBooleanQuery(string $q): string
+    private function extractSearchWords(string $q): SupportCollection
     {
         // Hapus karakter operator boolean MySQL FULLTEXT.
         $sanitized = preg_replace('/[+\-@<>()~*"]/', ' ', $q);
 
         if ($sanitized === null) {
-            return '';
+            return collect();
         }
 
         /** @var SupportCollection<int, string> $words */
@@ -273,13 +291,7 @@ class ArticleController extends BaseController
             ->filter(fn ($word) => is_string($word) && mb_strlen($word) >= 2)
             ->values();
 
-        if ($words->isEmpty()) {
-            return '';
-        }
-
-        return $words
-            ->map(fn (string $word) => '+'.$this->escapeWord($word).'*')
-            ->implode(' ');
+        return $words;
     }
 
     /**
