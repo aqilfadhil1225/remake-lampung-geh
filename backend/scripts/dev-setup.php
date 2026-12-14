@@ -240,6 +240,23 @@ function checkDatabase(string $basePath): bool
     }
 }
 
+function storageLinkMatchesTarget(string $link, string $target): bool
+{
+    $resolvedLink = realpath($link);
+    $resolvedTarget = realpath($target);
+
+    if ($resolvedLink === false || $resolvedTarget === false) {
+        return false;
+    }
+
+    $resolvedLink = str_replace('\\', '/', $resolvedLink);
+    $resolvedTarget = str_replace('\\', '/', $resolvedTarget);
+
+    return PHP_OS_FAMILY === 'Windows'
+        ? strcasecmp($resolvedLink, $resolvedTarget) === 0
+        : $resolvedLink === $resolvedTarget;
+}
+
 function checkStorageLink(string $basePath): bool
 {
     $link = $basePath.DIRECTORY_SEPARATOR.'public'.DIRECTORY_SEPARATOR.'storage';
@@ -251,6 +268,11 @@ function checkStorageLink(string $basePath): bool
             pass('public/storage symlink exists');
             return true;
         }
+    }
+
+    if (storageLinkMatchesTarget($link, $target)) {
+        pass('public/storage symlink exists');
+        return true;
     }
 
     if (is_dir($link)) {
@@ -342,7 +364,8 @@ function runSetup(string $basePath): int
 
     // 4. storage:link (Windows may need Developer Mode / admin for symlinks).
     $link = $basePath.DIRECTORY_SEPARATOR.'public'.DIRECTORY_SEPARATOR.'storage';
-    if (! is_dir($link) && ! is_link($link)) {
+    $target = $basePath.DIRECTORY_SEPARATOR.'storage'.DIRECTORY_SEPARATOR.'app'.DIRECTORY_SEPARATOR.'public';
+    if (! is_dir($link) && ! is_link($link) && ! storageLinkMatchesTarget($link, $target)) {
         out('Creating storage symlink...', 'info');
         $code = artisan($basePath, 'storage:link');
 
