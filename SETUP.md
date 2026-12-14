@@ -79,16 +79,17 @@ Tekan `Ctrl+C` untuk menghentikan seluruh tree proses dengan bersih.
 
 ---
 
-## 4. Quick-Login Admin Panel (`/admin/login`)
+## 4. Login Admin Panel
 
-Buka **`http://127.0.0.1:8000/admin/login`** di browser.
+Setelah `npm run setup`, buka **`http://127.0.0.1:8000/admin/login`**. Masukkan kata sandi dari `DEV_SAMPLE_PASSWORD` di `backend/.env` dan salah satu alamat email berikut.
 
-Saat `APP_ENV=local` (atau `testing`) **dan** `DEMO_QUICK_LOGIN=true` di `backend/.env`, tiga tombol quick-login akan tampil di bawah form login:
-- **Login sebagai Admin** (`admin@lampunggehnews.local`)
-- **Login sebagai Editor** (`editor@lampunggehnews.local`)
-- **Login sebagai Reporter** (`reporter@lampunggehnews.local`)
+- Admin — `admin@lampunggehnews.local`
+- Editor — `editor@lampunggehnews.local`
+- Reporter — `reporter@lampunggehnews.local`
 
-> **Keamanan (Guard 2 Lapis):** Fitur quick-login otomatis mati (tombol tidak dirender & endpoint `POST /admin/demo-login` mengembalikan `HTTP 404`) jika `APP_ENV` bukan `local`/`testing` **atau** `DEMO_QUICK_LOGIN` bukan `true`. Jangan pernah mengaktifkan `DEMO_QUICK_LOGIN=true` di server production.
+Untuk menjalankan tes Playwright admin secara lokal, setel variabel lingkungan `DEV_SAMPLE_PASSWORD` di terminal dengan nilai yang sama saat menjalankan `npm run test:e2e` dari folder `frontend`.
+
+Halaman login tidak menampilkan tombol demo. Endpoint `POST /admin/demo-login` hanya aktif saat `APP_ENV=local` atau `testing` dan `DEMO_QUICK_LOGIN=true`. Jangan aktifkan fitur ini di production.
 
 ---
 

@@ -2,26 +2,22 @@ import { expect, test } from '@playwright/test';
 
 const adminBase = process.env.ADMIN_BASE_URL || 'http://127.0.0.1:8000';
 
-test('demo users have the expected Filament permissions', async ({ page }) => {
-  await page.goto(`${adminBase}/admin/login`);
-  for (const role of ['admin', 'editor', 'reporter']) {
-    await expect(page.locator(`.demo-login-button[data-role="${role}"]`)).toBeVisible();
-  }
-  await page.locator('.demo-login-button[data-role="admin"]').click();
-  await expect(page).toHaveURL(/\/admin\/?$/);
-  await expect(page.getByText('Lampung Geh CMS')).toBeVisible();
-  expect((await page.goto(`${adminBase}/admin/menu-items`))?.status()).toBe(200);
-  expect((await page.goto(`${adminBase}/admin/users`))?.status()).toBe(200);
-  await page.goto(`${adminBase}/admin`);
-  for (const role of ['editor', 'reporter']) {
-    const switcher = page.locator(`.demo-switch-button[data-role="${role}"]`);
-    if (await switcher.count()) await switcher.click();
-    else {
-      await page.goto(`${adminBase}/admin/login`);
-      await page.locator(`.demo-login-button[data-role="${role}"]`).click();
+for (const role of ['admin', 'editor', 'reporter']) {
+  test(`${role} has the expected Filament permissions`, async ({ page }) => {
+    const password = process.env.DEV_SAMPLE_PASSWORD;
+    if (!password) throw new Error('Set DEV_SAMPLE_PASSWORD to the value used by the test seeder.');
+
+    await page.goto(`${adminBase}/admin/login`);
+    await expect(page.locator('.demo-login-button')).toHaveCount(0);
+    await page.locator('#form input[type="email"]').fill(`${role}@lampunggehnews.local`);
+    await page.locator('#form input[type="password"]').fill(password);
+    await page.locator('#form button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/admin\/?$/);
+    await expect(page.getByText('Lampung Geh CMS').first()).toBeVisible();
+
+    const expectedStatus = role === 'admin' ? 200 : 403;
+    for (const resource of ['menu-items', 'users']) {
+      expect((await page.goto(`${adminBase}/admin/${resource}`))?.status()).toBe(expectedStatus);
     }
-    expect((await page.goto(`${adminBase}/admin/menu-items`))?.status()).toBe(403);
-    expect((await page.goto(`${adminBase}/admin/users`))?.status()).toBe(403);
-    await page.goto(`${adminBase}/admin`);
-  }
-});
+  });
+}

@@ -14,7 +14,7 @@ npm run dev      # 3. Jalankan API (:8000), Queue Worker, & Next.js (:3000) dala
 
 Setelah `npm run dev` berjalan:
 - **Frontend:** `http://127.0.0.1:3000`
-- **Admin Panel (Filament):** `http://127.0.0.1:8000/admin/login` (tersedia 3 tombol quick-login `Admin`, `Editor`, `Reporter` saat `APP_ENV=local` & `DEMO_QUICK_LOGIN=true`)
+- **Admin Panel (Filament):** `http://127.0.0.1:8000/admin/login` (gunakan akun lokal di [panduan login](SETUP.md#4-login-admin-panel))
 
 Setelah `git pull` di kemudian hari, jalankan:
 ```bash
@@ -23,7 +23,7 @@ npm run sync
 
 ## Dokumentasi Utama
 
-- **Setup lengkap & troubleshooting:** [SETUP.md](SETUP.md) — panduan Windows, macOS, dan Linux/WSL2, alur `npm run sync`, cara switch SQLite ↔ MySQL 8, quick-login RBAC, serta solusi error umum.
+- **Setup lengkap & troubleshooting:** [SETUP.md](SETUP.md) — panduan Windows, macOS, dan Linux/WSL2, alur `npm run sync`, cara switch SQLite ↔ MySQL 8, login admin, serta solusi error umum.
 - **Arsitektur & ERD:** [ARCHITECTURE.md](ARCHITECTURE.md) — ringkasan stack, diagram arsitektur sistem, ERD lengkap, sequence diagram revalidasi & komentar, peta kontrol OWASP Top 10 (A01–A10), peta endpoint API v1, dan strategi testing.
 
 ## Struktur Direktori
