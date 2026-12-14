@@ -11,7 +11,6 @@ use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\View\PanelsRenderHook;
 use Filament\Widgets;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -30,10 +29,6 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->brandName('Lampung Geh CMS')
             ->login(Login::class)
-            ->renderHook(
-                PanelsRenderHook::USER_MENU_BEFORE,
-                fn (): string => view('filament.demo-account-switcher')->render(),
-            )
             ->colors([
                 'primary' => Color::Amber,
             ])

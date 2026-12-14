@@ -610,15 +610,16 @@ export function NewsPortal({
                 >
                   Home
                 </button>
-                <div className="nav-item-news relative flex h-full items-center">
+                <div className="group relative flex h-full items-center">
                   <button
+                    aria-haspopup="true"
                     className="flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[15px] font-bold text-heading transition hover:bg-surface hover:text-brand"
                     onClick={() => filterByCategory("News")}
                     type="button"
                   >
                     News
                     <svg
-                      className="h-4 w-4 text-muted"
+                      className="h-4 w-4 text-muted transition-transform duration-150 group-hover:rotate-180"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="2.2"
@@ -631,83 +632,26 @@ export function NewsPortal({
                       />
                     </svg>
                   </button>
-                  <div className="mega-menu-panel fixed left-0 right-0 top-[108px] z-50 border-b border-border-subtle border-t-2 border-t-brand bg-canvas shadow-xl">
-                    <div className="mx-auto grid max-w-7xl grid-cols-12 gap-6 px-6 py-6">
-                      <div className="col-span-3 flex flex-col justify-between border-r border-border-subtle pr-5">
-                        <div>
-                          <p className="mb-3 text-[11px] font-extrabold uppercase tracking-wider text-muted">
-                            Sub-Kategori News
-                          </p>
-                          <ul className="space-y-1">
-                            {["Pemerintahan", "Ekonomi", "Berita Foto"].map(
-                              (subCategory) => (
-                                <li key={subCategory}>
-                                  <button
-                                    className={`w-full rounded-lg px-3.5 py-2.5 text-left text-sm font-bold ${
-                                      megaSub === subCategory
-                                        ? "bg-surface text-brand"
-                                        : "text-heading hover:bg-surface"
-                                    }`}
-                                    onMouseEnter={() =>
-                                      setMegaSub(subCategory)
-                                    }
-                                    onClick={() =>
-                                      filterBySubCategory(subCategory)
-                                    }
-                                    type="button"
-                                  >
-                                    {subCategory}
-                                  </button>
-                                </li>
-                              ),
-                            )}
-                          </ul>
-                        </div>
+                  <div className="invisible absolute left-0 top-full z-50 min-w-48 rounded-lg border border-border-subtle bg-canvas py-1.5 opacity-0 shadow-lg transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                    <button
+                      className="block w-full px-4 py-2 text-left text-sm font-semibold text-heading transition hover:bg-surface hover:text-brand"
+                      onClick={() => filterByCategory("News")}
+                      type="button"
+                    >
+                      Semua News
+                    </button>
+                    {["Berita Foto", "Ekonomi", "Pemerintahan"].map(
+                      (subCategory) => (
                         <button
-                          className="mt-4 text-left text-xs font-extrabold text-accent hover:underline"
-                          onClick={() => filterByCategory("News")}
+                          className="block w-full px-4 py-2 text-left text-sm font-semibold text-heading transition hover:bg-surface hover:text-brand"
+                          key={subCategory}
+                          onClick={() => filterBySubCategory(subCategory)}
                           type="button"
                         >
-                          Lihat Semua Rubrik News →
+                          {subCategory}
                         </button>
-                      </div>
-                      <div className="col-span-9">
-                        <div className="mb-3.5 flex items-center justify-between">
-                          <span className="text-xs font-extrabold uppercase tracking-wider text-accent">
-                            Terbaru di {megaSub}
-                          </span>
-                          <span className="text-xs text-muted">
-                            4 Berita Terkurasi
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-4 gap-4">
-                          {getMegaMenuArticles(megaSub).map((article) => (
-                              <button
-                                className="group cursor-pointer text-left"
-                                key={article.id}
-                                onClick={() => openArticle(article)}
-                                type="button"
-                              >
-                                <div className="relative mb-2 aspect-[16/10] overflow-hidden rounded-lg border border-border-subtle bg-surface">
-                                  <Image
-                                    alt={article.title}
-                                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                                    fill
-                                    sizes="25vw"
-                                    src={article.image}
-                                  />
-                                </div>
-                                <span className="text-[10px] font-extrabold uppercase text-accent">
-                                  {article.region}
-                                </span>
-                                <span className="mt-0.5 line-clamp-2 block text-xs font-extrabold leading-snug text-heading group-hover:text-brand">
-                                  {article.title}
-                                </span>
-                              </button>
-                            ))}
-                        </div>
-                      </div>
-                    </div>
+                      ),
+                    )}
                   </div>
                 </div>
                 {desktopLinks.map((category) => (
@@ -788,25 +732,6 @@ export function NewsPortal({
         </header>
       </>
     );
-  }
-
-  function setMegaSub(subCategory: string) {
-    setMegaSubState(subCategory);
-  }
-
-  const [megaSub, setMegaSubState] = useState("Pemerintahan");
-
-  function getMegaMenuArticles(subCategory: string) {
-    const matching = articles.filter(
-      (article) =>
-        article.subCategory === subCategory ||
-        article.category === subCategory,
-    );
-    if (matching.length >= 4) {
-      return matching.slice(0, 4);
-    }
-    const rest = articles.filter((article) => !matching.includes(article));
-    return [...matching, ...rest].slice(0, 4);
   }
 
   function renderArticleDetail(article: Article) {
