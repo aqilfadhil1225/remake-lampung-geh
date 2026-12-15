@@ -41,7 +41,9 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->fullText(['title', 'excerpt', 'content']);
+            if (in_array(Schema::getConnection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+                $table->fullText(['title', 'excerpt', 'content']);
+            }
             $table->index(['status', 'published_at']);
             $table->index(['category_id', 'status', 'published_at']);
             $table->index(['status', 'is_headline', 'published_at']);

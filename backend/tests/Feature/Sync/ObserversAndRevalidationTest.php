@@ -86,7 +86,7 @@ class ObserversAndRevalidationTest extends TestCase
                 && in_array('/category/news/ekonomi/', $job->paths, true)
                 && in_array($articlePath, $job->paths, true)
                 && in_array('/2026/11/', $job->paths, true)
-                && $job->tags === ['home', 'sidebar', 'article:'.$article->id];
+                && $job->tags === ['home', 'sidebar', 'articles', 'article:'.$article->id];
         });
     }
 
@@ -100,6 +100,7 @@ class ObserversAndRevalidationTest extends TestCase
 
         Queue::assertPushed(DispatchNextRevalidationJob::class, function (DispatchNextRevalidationJob $job) use ($article): bool {
             return $job->event === 'article.updated'
+                && in_array('articles', $job->tags, true)
                 && in_array('article:'.$article->id, $job->tags, true)
                 && in_array('/2026/11/26/'.$article->slug.'/', $job->paths, true);
         });

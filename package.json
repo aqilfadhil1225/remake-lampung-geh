@@ -1,0 +1,10 @@
+{
+  "name": "lampunggeh",
+  "private": true,
+  "scripts": {
+    "doctor": "node scripts/doctor.mjs",
+    "setup": "node scripts/setup.mjs",
+    "sync": "node scripts/sync.mjs",
+    "dev": "node scripts/dev.mjs"
+  }
+}

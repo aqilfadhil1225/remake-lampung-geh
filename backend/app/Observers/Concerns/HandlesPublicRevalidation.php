@@ -48,7 +48,7 @@ trait HandlesPublicRevalidation
      */
     protected function articleRevalidationTags(Article $article): array
     {
-        return ['home', 'sidebar', 'article:'.$article->id];
+        return ['home', 'sidebar', 'articles', 'article:'.$article->id];
     }
 
     /**

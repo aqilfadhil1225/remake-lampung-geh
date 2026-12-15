@@ -83,6 +83,6 @@ class ArticleCardResource extends JsonResource
      */
     private function mediaUrl(Media $media, string $conversion): string
     {
-        return $media->getFullUrl($conversion);
+        return $media->getFullUrl($media->hasGeneratedConversion($conversion) ? $conversion : '');
     }
 }

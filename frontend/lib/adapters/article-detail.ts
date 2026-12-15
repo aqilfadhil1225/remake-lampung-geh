@@ -4,6 +4,7 @@ import { sanitizeArticleHtml } from "@/lib/security/sanitize-html";
 import {
   formatFullWib,
   formatShortWib,
+  normalizeMediaUrl,
   regionLabel,
   sanitizeUrl,
   toArticleHref,
@@ -107,7 +108,7 @@ function optionalUrl(url: string | null | undefined): string | undefined {
 }
 
 function imageUrl(url: string | null | undefined): string {
-  return sanitizeUrl(url, PLACEHOLDER_IMAGE);
+  return normalizeMediaUrl(url, PLACEHOLDER_IMAGE);
 }
 
 function toHero(detail: ArticleDetail): ArticleHero | null {
@@ -132,7 +133,7 @@ function toLiveEntry(entry: LiveReportEntry): LiveReportEntryView {
     timeWib: entry.time_wib,
     title: entry.title,
     authorName: entry.author_name,
-    imageUrl: optionalUrl(entry.image_url),
+    imageUrl: normalizeMediaUrl(entry.image_url, "") || undefined,
     content: sanitizeArticleHtml(entry.content),
     publishedAt: formatFullWib(entry.published_at),
   };

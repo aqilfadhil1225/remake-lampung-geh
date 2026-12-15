@@ -4,6 +4,10 @@ type RemotePattern = NonNullable<
   NonNullable<NextConfig["images"]>["remotePatterns"]
 >[number];
 
+const enableHttpsHardening =
+  process.env.NODE_ENV === "production" &&
+  process.env.ENABLE_HSTS_AND_UPGRADE_INSECURE !== "false";
+
 function mediaOriginPattern(): RemotePattern[] {
   const origin = process.env.NEXT_PUBLIC_MEDIA_ORIGIN;
   if (!origin) return [];
@@ -44,7 +48,7 @@ function buildContentSecurityPolicy(): string {
     "base-uri 'self'",
     "form-action 'self'",
   ];
-  if (process.env.NODE_ENV === "production") {
+  if (enableHttpsHardening) {
     directives.push("upgrade-insecure-requests");
   }
   return directives.join("; ");
@@ -74,7 +78,12 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   images: {
-    dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",
+    dangerouslyAllowLocalIP:
+      process.env.NODE_ENV !== "production" ||
+      process.env.ENABLE_HSTS_AND_UPGRADE_INSECURE === "false",
+    dangerouslyAllowSVG: true,
+    contentDispositionType: "attachment",
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: [
       {
         protocol: "https",
@@ -108,7 +117,7 @@ const nextConfig: NextConfig = {
             key: "Cross-Origin-Opener-Policy",
             value: "same-origin",
           },
-          ...(process.env.NODE_ENV === "production"
+          ...(enableHttpsHardening
             ? [
                 {
                   key: "Strict-Transport-Security",

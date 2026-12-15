@@ -139,6 +139,10 @@ function StandardCard({
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             src={article.image}
+            unoptimized={
+              article.image.startsWith("/api/media/") ||
+              article.image.endsWith(".svg")
+            }
           />
           {article.isLive ? (
             <span className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded bg-brand px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white shadow">
@@ -204,6 +208,10 @@ function StoryListCard({
         className="h-20 w-24 shrink-0 rounded-lg object-cover"
         height={80}
         src={article.image}
+        unoptimized={
+          article.image.startsWith("/api/media/") ||
+          article.image.endsWith(".svg")
+        }
         width={96}
       />
       <div className="min-w-0 flex-1">
@@ -246,6 +254,10 @@ function LatestPost({
           fill
           sizes="(max-width: 640px) 100vw, 224px"
           src={article.image}
+          unoptimized={
+            article.image.startsWith("/api/media/") ||
+            article.image.endsWith(".svg")
+          }
         />
         {article.hasVideo ? (
           <span className="absolute bottom-2 left-2 rounded bg-brand px-1.5 py-0.5 text-[10px] font-extrabold text-white">
@@ -474,15 +486,9 @@ export function NewsPortal({
     event.preventDefault();
     const query = searchValue.trim();
     if (!query) return;
-    const normalized = query.toLowerCase();
-    applyFilter(`Pencarian: "${query}"`, (article) =>
-      [
-        article.title,
-        article.excerpt,
-        article.region,
-        article.category,
-      ].some((value) => value.toLowerCase().includes(normalized)),
-    );
+    setSearchOpen(false);
+    setMobileMenu(false);
+    router.push(`/search?q=${encodeURIComponent(query)}`);
   }
 
   function openArticle(article: Article) {
@@ -839,6 +845,10 @@ export function NewsPortal({
                   fill
                   sizes="(max-width: 1024px) 100vw, 720px"
                   src={article.image}
+                  unoptimized={
+                    article.image.startsWith("/api/media/") ||
+                    article.image.endsWith(".svg")
+                  }
                 />
               </div>
               <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface px-3.5 py-2.5 text-[13px] text-muted">
@@ -1044,6 +1054,10 @@ export function NewsPortal({
                       className="h-16 w-20 shrink-0 rounded-lg object-cover"
                       height={64}
                       src={item.image}
+                      unoptimized={
+                        item.image.startsWith("/api/media/") ||
+                        item.image.endsWith(".svg")
+                      }
                       width={80}
                     />
                     <span className="min-w-0">
@@ -1270,6 +1284,10 @@ export function NewsPortal({
                     priority
                     sizes="(max-width: 1024px) 100vw, 66vw"
                     src={hero.image}
+                    unoptimized={
+                      hero.image.startsWith("/api/media/") ||
+                      hero.image.endsWith(".svg")
+                    }
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1a1a1a] via-[#1a1a1a]/55 to-transparent" />
                   <div className="absolute left-4 right-4 top-4 flex items-center justify-between gap-2">
@@ -1472,6 +1490,10 @@ export function NewsPortal({
                           fill
                           sizes="(max-width: 640px) 100vw, 300px"
                           src={government[0].image}
+                          unoptimized={
+                            government[0].image.startsWith("/api/media/") ||
+                            government[0].image.endsWith(".svg")
+                          }
                         />
                       </div>
                       <div className="flex flex-col justify-between p-5 sm:col-span-7">
@@ -1631,6 +1653,10 @@ export function NewsPortal({
                         fill
                         sizes="(max-width: 640px) 100vw, 40vw"
                         src={article.image}
+                        unoptimized={
+                          article.image.startsWith("/api/media/") ||
+                          article.image.endsWith(".svg")
+                        }
                       />
                     </div>
                     <div className="flex flex-col justify-between p-5">
@@ -1694,6 +1720,10 @@ export function NewsPortal({
                         fill
                         sizes="(max-width: 1024px) 50vw, 33vw"
                         src={article.image}
+                        unoptimized={
+                          article.image.startsWith("/api/media/") ||
+                          article.image.endsWith(".svg")
+                        }
                       />
                       <div className="absolute inset-0 flex items-center justify-center bg-black/25">
                         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand/95 text-white shadow-lg transition group-hover:scale-110">
@@ -1869,6 +1899,10 @@ export function NewsPortal({
                     fill
                     sizes="80px"
                     src={article.image}
+                    unoptimized={
+                      article.image.startsWith("/api/media/") ||
+                      article.image.endsWith(".svg")
+                    }
                   />
                 </button>
                 <div className="min-w-0 flex-1">

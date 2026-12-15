@@ -5,6 +5,9 @@ import {
   adaptNavigation,
   type AdaptedNavigation,
 } from "@/lib/adapters/navigation";
+import { normalizeMediaUrl } from "@/lib/media";
+
+export { normalizeMediaUrl };
 
 type ArticleCard = components["schemas"]["ArticleCard"];
 type CategoryNode = components["schemas"]["CategoryNode"];
@@ -126,7 +129,7 @@ function toArticle(card: ArticleCard): Article {
     isFeatured: false,
     hasVideo: Boolean(card.video_url),
     videoPlatform: card.video_url ? "Video" : undefined,
-    image: sanitizeUrl(
+    image: normalizeMediaUrl(
       card.featured_image?.variants.card ??
         card.featured_image?.variants.detail ??
         card.featured_image?.variants.thumbnail,
