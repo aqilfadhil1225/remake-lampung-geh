@@ -1,7 +1,12 @@
 import { Suspense } from "react";
 import { NewsPortal } from "@/components/news-portal";
 import { adaptHomeAndNavigation } from "@/lib/adapters/home";
-import { getHomePayload, getNavigationPayload } from "@/lib/api/endpoints";
+import {
+  getAds,
+  getHomePayload,
+  getNavigationPayload,
+  type Advertisement,
+} from "@/lib/api/endpoints";
 
 export default function Home() {
   return (
@@ -19,12 +24,15 @@ export default function Home() {
 
 async function LiveHomePortal() {
   let data: ReturnType<typeof adaptHomeAndNavigation> | null = null;
+  let ads: Advertisement[] = [];
   try {
-    const [home, navigation] = await Promise.all([
+    const [home, navigation, fetchedAds] = await Promise.all([
       getHomePayload(),
       getNavigationPayload(),
+      getAds().catch(() => [] as Advertisement[]),
     ]);
     data = adaptHomeAndNavigation(home, navigation);
+    ads = fetchedAds;
   } catch (error) {
     console.warn(
       "LampungGeh home API fetch failed; rendering fallback content.",
@@ -33,7 +41,7 @@ async function LiveHomePortal() {
   }
 
   if (!data) {
-    return <NewsPortal />;
+    return <NewsPortal initialAds={ads} />;
   }
   return (
     <NewsPortal
@@ -42,6 +50,7 @@ async function LiveHomePortal() {
       initialRegions={data.regions}
       initialDateLabel={data.dateLabel}
       initialNavigation={data.navigation}
+      initialAds={ads}
     />
   );
 }

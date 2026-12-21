@@ -16,6 +16,7 @@ import {
   type Article,
 } from "@/lib/articles";
 import type { AdaptedNavigation } from "@/lib/adapters/navigation";
+import { AdSlot, type AdvertisementItem } from "@/components/ads/ad-slot";
 
 const bookmarkListeners = new Set<() => void>();
 const defaultBookmarks = "[]";
@@ -310,12 +311,14 @@ export function NewsPortal({
   initialRegions,
   initialDateLabel,
   initialNavigation,
+  initialAds,
 }: {
   initialArticles?: Article[];
   initialCategories?: { name: string; description: string }[];
   initialRegions?: string[];
   initialDateLabel?: string;
   initialNavigation?: AdaptedNavigation;
+  initialAds?: AdvertisementItem[];
 } = {}) {
   const router = useRouter();
   const articles =
@@ -1271,6 +1274,7 @@ export function NewsPortal({
       ) : (
         <main className="mx-auto max-w-7xl space-y-12 px-4 py-6 sm:px-6 sm:py-8">
           <div className="space-y-12">
+            <AdSlot slot="home_top" ads={initialAds} />
             <section
               aria-label="Headline & Top Stories"
               className="grid grid-cols-1 gap-6 lg:grid-cols-12"
@@ -1591,6 +1595,8 @@ export function NewsPortal({
               </div>
             </section>
 
+            <AdSlot slot="home_mid" ads={initialAds} />
+
             <section>
               <SectionTitle>Jelajahi Rubrik</SectionTitle>
               <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
@@ -1783,6 +1789,7 @@ export function NewsPortal({
                 </div>
               </div>
               <aside className="space-y-6 lg:col-span-4">
+                <AdSlot slot="sidebar" ads={initialAds} />
                 <div className="rounded-xl border border-border-subtle bg-surface p-5">
                   <div className="mb-4 flex items-center justify-between border-b border-border-subtle pb-3">
                     <h3 className="text-base font-extrabold text-heading">

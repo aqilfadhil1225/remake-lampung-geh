@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Advertisement;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Comment;
@@ -10,6 +11,7 @@ use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Tag;
 use App\Models\User;
+use App\Observers\AdvertisementObserver;
 use App\Observers\ArticleObserver;
 use App\Observers\CategoryObserver;
 use App\Observers\CommentObserver;
@@ -48,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Advertisement::observe(AdvertisementObserver::class);
         Article::observe(ArticleObserver::class);
         LiveReportEntry::observe(LiveReportEntryObserver::class);
         Comment::observe(CommentObserver::class);

@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
+  getAds,
   getArticleDetail,
+  type Advertisement,
   type ArticleDetail,
 } from "@/lib/api/endpoints";
 import { adaptArticleDetail } from "@/lib/adapters/article-detail";
@@ -140,12 +142,15 @@ async function ArticleContent({ params }: { params: Promise<RouteParams> }) {
     notFound();
   }
 
-  const detail = await getArticleDetail(
-    routeParams.year,
-    routeParams.month,
-    routeParams.day,
-    routeParams.slug,
-  );
+  const [detail, ads] = await Promise.all([
+    getArticleDetail(
+      routeParams.year,
+      routeParams.month,
+      routeParams.day,
+      routeParams.slug,
+    ),
+    getAds("article_bottom").catch(() => [] as Advertisement[]),
+  ]);
   if (!detail) {
     notFound();
   }
@@ -158,7 +163,7 @@ async function ArticleContent({ params }: { params: Promise<RouteParams> }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: buildNewsArticleJsonLd(detail, adapted) }}
       />
-      <ArticleDetailView article={adapted} />
+      <ArticleDetailView article={adapted} ads={ads} />
     </SiteShell>
   );
 }

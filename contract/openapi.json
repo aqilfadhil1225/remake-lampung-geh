@@ -96,6 +96,43 @@
         }
       }
     },
+    "/ads": {
+      "get": {
+        "tags": ["Homepage & Layout"],
+        "summary": "Ambil daftar slot iklan yang aktif dan belum kedaluwarsa",
+        "operationId": "listAds",
+        "parameters": [
+          {
+            "name": "slot",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["home_top", "home_mid", "sidebar", "article_bottom"]
+            },
+            "description": "Filter berdasarkan posisi slot iklan"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar iklan aktif",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Advertisement" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/articles": {
       "get": {
         "tags": ["Articles"],
@@ -998,6 +1035,25 @@
             "items": { "type": "string" },
             "example": ["home", "sidebar", "article:102"]
           }
+        }
+      },
+      "Advertisement": {
+        "type": "object",
+        "required": ["id", "title", "slot", "image_url", "sort_order"],
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "title": { "type": "string", "example": "Promo Akhir Tahun Lampung" },
+          "slot": {
+            "type": "string",
+            "enum": ["home_top", "home_mid", "sidebar", "article_bottom"],
+            "example": "home_top"
+          },
+          "image_url": { "type": "string", "example": "/storage/ads/banner.webp" },
+          "target_url": { "type": ["string", "null"], "example": "https://lampunggehnews.com" },
+          "alt_text": { "type": ["string", "null"], "example": "Banner Promo" },
+          "starts_at": { "type": ["string", "null"], "format": "date-time" },
+          "expires_at": { "type": ["string", "null"], "format": "date-time" },
+          "sort_order": { "type": "integer", "example": 0 }
         }
       },
       "PaginationMeta": {

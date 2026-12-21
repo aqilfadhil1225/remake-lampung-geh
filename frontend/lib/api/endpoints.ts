@@ -13,6 +13,18 @@ export type StaticPage = components["schemas"]["StaticPage"];
 export type NewsSitemapItem = components["schemas"]["NewsSitemapItem"];
 export type PaginationMeta = components["schemas"]["PaginationMeta"];
 
+export interface Advertisement {
+  id: number;
+  title: string;
+  slot: "home_top" | "home_mid" | "sidebar" | "article_bottom" | string;
+  image_url: string;
+  target_url?: string | null;
+  alt_text?: string | null;
+  starts_at?: string | null;
+  expires_at?: string | null;
+  sort_order: number;
+}
+
 export interface ArticleListContext {
   type?: "category" | "tag" | "author" | "archive" | "search";
   label?: string;
@@ -68,6 +80,15 @@ export async function getSidebarPayload(): Promise<SidebarPayload> {
   cacheLife("minutes");
   cacheTag("sidebar");
   const res = await apiFetch<ApiEnvelope<SidebarPayload>>("/sidebar");
+  return res.data;
+}
+
+export async function getAds(slot?: string): Promise<Advertisement[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("ads");
+  const query = slot ? `?slot=${encodeURIComponent(slot)}` : "";
+  const res = await apiFetch<ApiEnvelope<Advertisement[]>>(`/ads${query}`);
   return res.data;
 }
 

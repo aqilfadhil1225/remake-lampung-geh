@@ -10,6 +10,7 @@ const ALLOWED_EVENTS = new Set([
   "comment.approved",
   "page.updated",
   "navigation.updated",
+  "advertisement.updated",
 ]);
 
 const MAX_BODY_BYTES = 16384;

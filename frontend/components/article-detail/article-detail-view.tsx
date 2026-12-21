@@ -4,11 +4,14 @@ import { LiveReportTimeline } from "@/components/article-detail/live-report-time
 import { ArticleCommentsList } from "@/components/article-detail/article-comments-list";
 import { ArticleBookmarkButton } from "@/components/article-detail/article-bookmark-button";
 import { ArticleViewBeacon } from "@/components/article-detail/article-view-beacon";
+import { AdSlot, type AdvertisementItem } from "@/components/ads/ad-slot";
 
 export function ArticleDetailView({
   article,
+  ads,
 }: {
   article: ArticleDetailViewModel;
+  ads?: AdvertisementItem[];
 }) {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
@@ -157,6 +160,8 @@ export function ArticleDetailView({
           )}
         </div>
       )}
+
+      <AdSlot slot="article_bottom" ads={ads} className="mt-10" />
 
       <ArticleCommentsList
         articleId={article.id}

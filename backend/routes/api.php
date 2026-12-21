@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AdvertisementController;
 use App\Http\Controllers\Api\V1\ArticleController;
 use App\Http\Controllers\Api\V1\ArticleViewController;
 use App\Http\Controllers\Api\V1\AuthorController;
@@ -23,6 +24,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/home', HomeController::class);
         Route::get('/sidebar', SidebarController::class);
         Route::get('/navigation', NavigationController::class);
+        Route::get('/ads', AdvertisementController::class);
         Route::get('/articles', [ArticleController::class, 'index']);
         Route::get('/articles/{year}/{month}/{day}/{slug}', [ArticleController::class, 'show']);
         Route::get('/categories', [CategoryController::class, 'index']);
