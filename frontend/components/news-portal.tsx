@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   useEffect,
@@ -642,13 +643,12 @@ export function NewsPortal({
                     </svg>
                   </button>
                   <div className="invisible absolute left-0 top-full z-50 min-w-48 rounded-lg border border-border-subtle bg-canvas py-1.5 opacity-0 shadow-lg transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                    <button
+                    <Link
                       className="block w-full px-4 py-2 text-left text-sm font-semibold text-heading transition hover:bg-surface hover:text-brand"
-                      onClick={() => filterByCategory("News")}
-                      type="button"
+                      href="/berita"
                     >
                       Semua News
-                    </button>
+                    </Link>
                     {["Berita Foto", "Ekonomi", "Pemerintahan"].map(
                       (subCategory) => (
                         <button
