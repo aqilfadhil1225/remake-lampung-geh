@@ -1279,8 +1279,8 @@ export function NewsPortal({
               aria-label="Headline & Top Stories"
               className="grid grid-cols-1 gap-6 lg:grid-cols-12"
             >
-              <div className="lg:col-span-8">
-                <div className="group relative aspect-[16/10] overflow-hidden rounded-xl border border-border-subtle bg-heading sm:aspect-[16/9]">
+              <div className="min-w-0 lg:col-span-8">
+                <div className="group relative min-h-[300px] overflow-hidden rounded-xl border border-border-subtle bg-heading sm:min-h-0 sm:aspect-[16/9]">
                   <Image
                     alt={hero.title}
                     className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
@@ -1319,8 +1319,8 @@ export function NewsPortal({
                       <BookmarkIcon filled={bookmarks.includes(hero.id)} />
                     </button>
                   </div>
-                  <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-7">
-                    <h1 className="text-xl font-extrabold leading-tight text-white sm:text-2xl sm:leading-[1.22] lg:text-[31px]">
+                  <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-7">
+                    <h1 className="text-lg font-extrabold leading-snug text-white sm:text-2xl sm:leading-[1.22] lg:text-[31px]">
                       <button
                         className="cursor-pointer text-left decoration-brand decoration-2 underline-offset-4 hover:underline"
                         onClick={() => openArticle(hero)}
@@ -1332,8 +1332,8 @@ export function NewsPortal({
                     <p className="mt-2.5 hidden max-w-2xl line-clamp-2 text-sm text-white/80 sm:block">
                       {hero.excerpt}
                     </p>
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-3">
-                      <div className="flex items-center gap-3 text-xs font-medium text-white/80">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-2.5 sm:mt-4 sm:gap-4 sm:pt-3">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-white/80">
                         <span className="font-bold text-white">{hero.author}</span>
                         <span>•</span>
                         <span>{hero.publishedAt}</span>
@@ -1384,7 +1384,7 @@ export function NewsPortal({
                 </div>
               </div>
 
-              <aside className="flex flex-col justify-between rounded-xl border border-border-subtle bg-surface p-5 lg:col-span-4">
+              <aside className="flex min-w-0 flex-col justify-between rounded-xl border border-border-subtle bg-surface p-5 lg:col-span-4">
                 <div>
                   <div className="mb-4 flex items-center justify-between border-b-2 border-brand pb-3">
                     <div className="flex items-center gap-2">
@@ -1755,7 +1755,7 @@ export function NewsPortal({
               className="grid grid-cols-1 gap-8 pt-2 lg:grid-cols-12"
               id="section-latest-posts"
             >
-              <div className="lg:col-span-8">
+              <div className="min-w-0 lg:col-span-8">
                 <div className="mb-6 flex items-center justify-between border-b-2 border-heading pb-3">
                   <h2 className="text-[22px] font-extrabold tracking-tight text-heading">
                     Latest Posts
@@ -1788,7 +1788,7 @@ export function NewsPortal({
                   </button>
                 </div>
               </div>
-              <aside className="space-y-6 lg:col-span-4">
+              <aside className="min-w-0 space-y-6 lg:col-span-4">
                 <AdSlot slot="sidebar" ads={initialAds} />
                 <div className="rounded-xl border border-border-subtle bg-surface p-5">
                   <div className="mb-4 flex items-center justify-between border-b border-border-subtle pb-3">

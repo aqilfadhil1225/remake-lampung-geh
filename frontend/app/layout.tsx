@@ -14,7 +14,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="id-ID" className="scroll-smooth">
-      <body className="bg-canvas text-body selection:bg-brand selection:text-white">
+      <body className="overflow-x-hidden bg-canvas text-body selection:bg-brand selection:text-white">
         {children}
       </body>
     </html>

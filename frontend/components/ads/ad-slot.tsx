@@ -8,23 +8,27 @@ export type AdSlotName =
 
 const SLOT_LAYOUT: Record<
   AdSlotName,
-  { wrapperClass: string; stageClass: string }
+  { wrapperClass: string; stageClass: string; imageClass: string }
 > = {
   home_top: {
     wrapperClass: "w-full",
-    stageClass: "h-[120px] sm:h-[160px] lg:h-[200px]",
+    stageClass: "sm:h-[190px] lg:h-[240px]",
+    imageClass: "max-h-[160px] sm:h-full sm:max-h-full",
   },
   home_mid: {
     wrapperClass: "w-full",
-    stageClass: "h-[130px] sm:h-[175px] lg:h-[220px]",
+    stageClass: "sm:h-[200px] lg:h-[260px]",
+    imageClass: "max-h-[180px] sm:h-full sm:max-h-full",
   },
   sidebar: {
-    wrapperClass: "mx-auto w-full max-w-[380px] lg:max-w-full",
-    stageClass: "h-[220px] sm:h-[250px] lg:h-[260px]",
+    wrapperClass: "w-full",
+    stageClass: "sm:h-[250px] lg:h-[260px]",
+    imageClass: "max-h-[240px] sm:h-full sm:max-h-full",
   },
   article_bottom: {
     wrapperClass: "w-full",
-    stageClass: "h-[120px] sm:h-[155px] lg:h-[190px]",
+    stageClass: "sm:h-[180px] lg:h-[220px]",
+    imageClass: "max-h-[160px] sm:h-full sm:max-h-full",
   },
 };
 
@@ -101,9 +105,9 @@ export function AdSlot({
               src={src}
               alt={alt}
               loading="lazy"
-              className="relative z-10 mx-auto h-full w-full object-contain"
+              className={`relative z-10 mx-auto w-auto max-w-full rounded-lg object-contain shadow-[0_8px_28px_rgba(0,0,0,0.22)] ${slotStyle.imageClass}`}
             />
-            <span className="absolute left-2.5 top-2.5 z-20 rounded bg-black/55 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+            <span className="absolute left-1.5 top-1.5 z-20 rounded bg-black/55 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white backdrop-blur-sm sm:left-2.5 sm:top-2.5 sm:px-2 sm:text-[10px]">
               Iklan
             </span>
           </div>
