@@ -13,7 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id-ID" className="scroll-smooth">
+    <html lang="id-ID" className="scroll-smooth overflow-x-hidden">
       <body className="overflow-x-hidden bg-canvas text-body selection:bg-brand selection:text-white">
         {children}
       </body>

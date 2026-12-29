@@ -574,8 +574,8 @@ export function NewsPortal({
 
         <header className="sticky top-0 z-40 border-b border-border-subtle bg-canvas/95 backdrop-blur-md">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="flex h-16 items-center justify-between gap-4 sm:h-[72px]">
-              <div className="flex items-center gap-3">
+            <div className="flex h-16 items-center justify-between gap-2 sm:h-[72px] sm:gap-4">
+              <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                 <button
                   aria-label="Buka Menu"
                   className="-ml-2 rounded-lg p-2 text-heading transition hover:bg-surface lg:hidden"
@@ -604,7 +604,7 @@ export function NewsPortal({
                 >
                   <Image
                     alt="Lampung Geh News"
-                    className="h-auto w-[180px] sm:w-[225px]"
+                    className="h-auto w-[144px] sm:w-[225px]"
                     height={90}
                     src="/logo-lampung-geh-news.png"
                     width={443}
@@ -1465,7 +1465,7 @@ export function NewsPortal({
             </section>
 
             <section className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-7">
+              <div className="min-w-0 lg:col-span-7">
                 <div className="mb-5 flex items-center justify-between border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2.5">
                     <span className="h-6 w-1.5 rounded-full bg-accent" />
@@ -1540,7 +1540,7 @@ export function NewsPortal({
                 ) : null}
               </div>
 
-              <div className="lg:col-span-5">
+              <div className="min-w-0 lg:col-span-5">
                 <div className="mb-5 flex items-center justify-between border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2.5">
                     <span className="h-6 w-1.5 rounded-full bg-brand" />
@@ -1630,7 +1630,7 @@ export function NewsPortal({
             </section>
 
             <section>
-              <div className="mb-6 flex items-center justify-between border-b border-border-subtle pb-3">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                 <div className="flex items-center gap-2.5">
                   <span className="h-6 w-1.5 rounded-full bg-accent" />
                   <h2 className="text-[22px] font-extrabold tracking-tight text-heading">
