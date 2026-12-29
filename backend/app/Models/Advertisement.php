@@ -25,10 +25,20 @@ class Advertisement extends Model
      * @var array<string, string>
      */
     public const SLOT_OPTIONS = [
-        self::SLOT_HOME_TOP => 'Banner Atas Beranda (Leaderboard)',
-        self::SLOT_HOME_MID => 'Banner Tengah Beranda',
-        self::SLOT_SIDEBAR => 'Sidebar (Rectangle)',
-        self::SLOT_ARTICLE_BOTTOM => 'Bawah Detail Artikel',
+        self::SLOT_HOME_TOP => 'Banner Atas Beranda (970 × 120 px)',
+        self::SLOT_HOME_MID => 'Banner Tengah Beranda (970 × 150 px)',
+        self::SLOT_SIDEBAR => 'Sidebar (300 × 250 px)',
+        self::SLOT_ARTICLE_BOTTOM => 'Bawah Detail Artikel (728 × 120 px)',
+    ];
+
+    /**
+     * @var array<string, string>
+     */
+    public const SLOT_SIZE_HINTS = [
+        self::SLOT_HOME_TOP => 'Rekomendasi ukuran: 970 × 120 px (atau 1200 × 150 px, rasio 8:1). Maksimal 2 MB (JPG/PNG/WebP).',
+        self::SLOT_HOME_MID => 'Rekomendasi ukuran: 970 × 150 px (atau 1200 × 200 px, rasio 6:1). Maksimal 2 MB (JPG/PNG/WebP).',
+        self::SLOT_SIDEBAR => 'Rekomendasi ukuran: 300 × 250 px (atau 336 × 280 px, rectangle). Maksimal 2 MB (JPG/PNG/WebP).',
+        self::SLOT_ARTICLE_BOTTOM => 'Rekomendasi ukuran: 728 × 120 px (atau 970 × 150 px, rasio 6:1). Maksimal 2 MB (JPG/PNG/WebP).',
     ];
 
     protected $fillable = [

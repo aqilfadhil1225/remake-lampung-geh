@@ -42,6 +42,7 @@ class AdvertisementResource extends Resource
                             ->label('Posisi Slot')
                             ->options(Advertisement::SLOT_OPTIONS)
                             ->required()
+                            ->live()
                             ->native(false),
                         Forms\Components\FileUpload::make('image_path')
                             ->label('Banner Iklan')
@@ -51,7 +52,7 @@ class AdvertisementResource extends Resource
                             ->imageEditor()
                             ->maxSize(2048)
                             ->required()
-                            ->helperText('Ukuran maksimal 2 MB. Format JPG/PNG/WebP.'),
+                            ->helperText(fn (Forms\Get $get): string => Advertisement::SLOT_SIZE_HINTS[$get('slot')] ?? 'Pilih posisi slot untuk melihat rekomendasi ukuran gambar. Maksimal 2 MB (JPG/PNG/WebP).'),
                         Forms\Components\TextInput::make('target_url')
                             ->label('URL Tujuan (Link Klik)')
                             ->placeholder('https://contoh.com/promo')
